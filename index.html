@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ilm eshiklari</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7cc8f5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ilm eshiklari">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#7cc8f5;--panel:#fffaf0;--ink:#1f2a44;--sun:#ffd23f;--coral:#ff6b6b;--mint:#3ddc97;--shadow:#1f2a44;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16223d;--panel:#2a3a66;--ink:#fff7e0;--shadow:#0a1226}}
+:root[data-theme="dark"]{--bg:#16223d;--panel:#2a3a66;--ink:#fff7e0;--shadow:#0a1226}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.app{position:relative;width:100%;max-width:520px;height:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:8px;left:10px;right:10px;pointer-events:none}
+.hud[hidden],.ov[hidden]{display:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{background:rgba(255,255,255,.88);color:#1f2a44;border:3px solid #1f2a44;border-radius:999px;padding:3px 12px;font-weight:700;font-size:1.05rem;min-height:36px;display:flex;align-items:center}
+.pb{pointer-events:auto;font:inherit;cursor:pointer;background:var(--sun)}
+.trk{height:12px;margin-top:8px;background:rgba(255,255,255,.75);border:3px solid #1f2a44;border-radius:999px;overflow:hidden}
+.trk div{height:100%;width:0;background:var(--mint)}
+.ov{position:absolute;inset:0;display:flex;padding:14px;background:rgba(20,40,80,.4);overflow-y:auto}
+.ov.top{background:rgba(20,40,80,.12)}
+.card{margin:auto;background:var(--panel);border:4px solid var(--shadow);border-radius:28px;padding:16px;text-align:center;box-shadow:0 8px 0 var(--shadow);max-width:400px;width:100%}
+.ov.top .card{margin:0 auto auto}
+.card h2{margin:0 0 6px;font-size:1.4rem;line-height:1.2}
+.card p{margin:0 0 8px;font-size:1.05rem;line-height:1.35}
+.hero{font-size:4.5rem;line-height:1.1;margin:2px 0 6px}
+.hero.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.tag{display:inline-block;background:var(--sun);color:#1f2a44;font-weight:700;border:3px solid var(--shadow);border-radius:999px;padding:2px 12px;margin-bottom:8px;font-size:.95rem}
+.fact{background:#fff3c4;color:#1f2a44;border-radius:16px;padding:10px;text-align:left}
+.tr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0;font-size:1.7rem}
+.tr .lock{filter:grayscale(1) brightness(.6);opacity:.45}
+.go,.opt{display:block;width:100%;font:inherit;font-weight:700;border:3px solid var(--shadow);cursor:pointer;color:#fff;box-shadow:0 4px 0 var(--shadow)}
+.go{margin-top:8px;padding:13px;border-radius:999px;background:var(--coral);font-size:1.2rem}
+.go.alt{background:#4aa8ff;font-size:1rem;padding:10px}
+.opt{margin-top:8px;padding:11px 10px;border-radius:18px;background:#4aa8ff;font-size:1.05rem}
+.opt.ok{background:var(--mint);color:#1f2a44}
+.opt.no{background:var(--coral);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
+button:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.hero.pop,.opt.no{animation:none}}
+.qc{padding:0 0 14px;overflow:hidden}
+.qh{color:#fff;font-weight:700;padding:8px;font-size:1.05rem;border-bottom:4px solid var(--shadow)}
+.qt{margin:14px 14px 6px!important;font-size:1.3rem!important;line-height:1.25}
+.qc .opt{width:calc(100% - 28px);margin:8px 14px 0;display:flex;align-items:center;gap:10px;text-align:left;font-size:1.05rem;padding:9px 10px}
+.lt{flex:none;width:32px;height:32px;border-radius:50%;background:#fff;color:#1f2a44;display:flex;align-items:center;justify-content:center;font-weight:700}
+.qc .opt.ok{background:#3ddc97!important;color:#1f2a44}
+.qc .opt.no{background:#9aa3b5!important;opacity:.75}
+.qm{margin:10px 14px 0;min-height:26px;font-weight:700}
+.ov{touch-action:pan-y}
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:42vh;overflow-y:auto;margin:8px 0;touch-action:pan-y;padding:2px}
+.lb{font:inherit;font-weight:700;font-size:.95rem;border:3px solid var(--shadow);border-radius:14px;background:#4aa8ff;color:#fff;padding:8px 2px;cursor:pointer;box-shadow:0 3px 0 var(--shadow)}
+.spk{position:absolute;right:8px;top:4px;font-size:1.1rem;background:#fff;border:3px solid var(--shadow);border-radius:50%;width:36px;height:36px;cursor:pointer;padding:0}
+.qh{position:relative}
+.pcol{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 14px}
+.pcol .opt{width:100%;margin:6px 0 0;font-size:.92rem;padding:8px;justify-content:center;text-align:center}
+.opt.sel{outline:4px solid #ffd23f}
+.lsn{max-height:46vh;overflow-y:auto;touch-action:pan-y;text-align:left;margin:8px 0}
+.lit{background:#fff3c4;color:#1f2a44;border-radius:14px;padding:10px;margin-bottom:8px}
+.lh{font-weight:700;margin-bottom:4px}
+.ar{direction:rtl;font-size:1.5rem;line-height:2;text-align:right;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif}
+.ltr{font-style:italic;margin:4px 0}
+.lme{font-size:.95rem;margin-bottom:6px}
+.prow{display:flex;align-items:center;gap:6px;margin:6px 0}
+.pin,.fin{flex:1;font:inherit;padding:8px;border:3px solid var(--shadow);border-radius:12px;width:100%;margin-top:6px;-webkit-user-select:text;user-select:text;background:#fff;color:#1f2a44}
+.prow .pin{margin-top:0}
+.pinfo{font-size:.8rem;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <canvas id="cv"></canvas>
+  <div class="hud" id="hud" hidden>
+    <div class="row"><div class="pill" id="hp"></div><div class="pill" id="lv"></div><div class="row" style="gap:6px"><div class="pill" id="sc"></div><button class="pill pb" id="pz" aria-label="Pauza">⏸️</button></div></div>
+    <div class="trk"><div id="pg"></div></div>
+  </div>
+  <div class="ov" id="ov"></div>
+</div>
+<script>
+var cv=document.getElementById("cv"),c=cv.getContext("2d"),ov=document.getElementById("ov"),hud=document.getElementById("hud");
+var W=300,H=500,gy=400,SC=[523,587,659,784,880,1047];
+var TH=[{sky:["#7cc8f5","#fff4c9"],far:"#9be37f",mid:"#6cc24a",gr:"#58b23c",top:"#7bd35a",deco:["🌳","🌷","🌼"],ob:["🪨","🪵"],cel:"☀️"},
+{sky:["#ff9e7a","#ffe3a3"],far:"#f0b36a",mid:"#d98d4a",gr:"#b9773a",top:"#d8a257",deco:["🌴","🌵","🌻"],ob:["🌵","🪨"],cel:"🌇"},
+{sky:["#5fae9a","#d8f0c8"],far:"#4fae6c",mid:"#3a9559",gr:"#2f8049",top:"#4cae62",deco:["🌲","🍄","🌳"],ob:["🪵","🍂"],cel:"⛅"},
+{sky:["#1b1f5e","#6a4fb3"],far:"#7a67cf",mid:"#6654b8",gr:"#54449e",top:"#7a67cf",deco:["🌙","⭐","✨"],ob:["🪨","🧱"],cel:"🌙"}];
+var GF=[["📖","Sehrli kitob"],["🕌","Masjid"],["🌙","Hilol"],["🧸","Ayiqcha"],["🚀","Raketa"],["🎨","Rassomlik"],["🏆","Kubok"],["🌹","Atirgul"],["🕋","Kaʼba"],["🪁","Uchar varrak"],["🎈","Sharcha"],["🍯","Asal"]];
+var CAT={O:"🤝 Odob savoli",A:"💛 Axloq savoli",D:"🕌 Din savoli"};
+// [kategoriya, qiyinlik, savol, [toʻgʻri, ...notoʻgʻri], bilib qoʻy]
+var Q=[
+["O",0,"Ovqat yeyishdan oldin nima deymiz?",["Bismillah","Xayr","Hoʻp"],"Ovqatdan oldin «Bismillah» deymiz, ovqatdan keyin «Alhamdulillah» deymiz."],
+["O",0,"Uchrashganda qanday salom beramiz?",["Assalomu alaykum","Hoy, qalaysan","Xoʻp boʻladi"],"«Assalomu alaykum» — «sizga tinchlik boʻlsin» degani. Javobi: «Va alaykum assalom»."],
+["A",0,"Ota-onamizga qanday munosabatda boʻlamiz?",["Hurmat qilamiz, gapiga kiramiz","Baqirib gapiramiz","Eʻtibor bermaymiz"],"Ota-onaga mehribon boʻlish — Islomda eng katta yaxshiliklardan biri."],
+["D",0,"Bizni va butun olamni kim yaratgan?",["Alloh taolo","Quyosh","Shamol"],"Hamma narsani Alloh taolo yaratgan va U bizni sevadi."],
+["D",0,"Alloh nechta?",["Yagona — bitta","Ikkita","Uchta"],"Alloh yagona, Uning sherigi yoʻq. Bu — tavhid."],
+["A",0,"Qaysi biri yaxshi xulq?",["Rost gapirish","Aldash","Gʻiybat qilish"],"Rost gapirish — chiroyli xulq. Rostgoʻy bolani hamma yaxshi koʻradi."],
+["O",0,"Kimdir bizga yordam bersa nima deymiz?",["Rahmat","Hech narsa demaymiz","Menga yoqmadi"],"Yordam bergan odamga «Rahmat» deymiz. Minnatdorchilik — chiroyli odob."],
+["O",0,"Ovqatni qaysi qoʻl bilan yeymiz?",["Oʻng qoʻl bilan","Chap qoʻl bilan","Farqi yoʻq"],"Paygʻambarimiz sollallohu alayhi vasallam ovqatni oʻng qoʻl bilan yeganlar."],
+["O",0,"Aksa urganda nima deymiz?",["Alhamdulillah","Bismillah","Xayr"],"Aksa urgan kishi «Alhamdulillah» deydi, eshitgan esa «Yarhamukalloh» deydi."],
+["O",0,"Uyga kirganda nima qilamiz?",["Salom beramiz","Jim kirib ketamiz","Eshikni qattiq yopamiz"],"Uyga kirganda ham salom beramiz. Salom — tinchlik va mehr tilagi."],
+["A",0,"Doʻstingiz yiqilib tushdi. Nima qilasiz?",["Yordam berib, turgʻazaman","Kulaman","Qochib ketaman"],"Doʻstga yordam berish — chiroyli xulq va savobli ish."],
+["A",0,"Oʻyinchogʻingni doʻstlaring bilan boʻlishasanmi?",["Ha, boʻlishaman","Yoʻq, hech kimga bermayman","Yashirib qoʻyaman"],"Boʻlishish — saxiylik. Saxiylik Islomda chiroyli xislat."],
+["O",0,"Kimdir gapirayotganda nima qilamiz?",["Tinglab turamiz","Gapini boʻlamiz","Baqiramiz"],"Boshqalarni oxirigacha tinglash — chiroyli odob."],
+["D",0,"Namoz oʻqishdan oldin nima qilamiz?",["Tahorat olamiz","Ovqat yeymiz","Uxlaymiz"],"Namozdan oldin tahorat olib, poklanamiz."],
+["D",0,"Musulmonlar namoz oʻqiydigan joy qaysi?",["Masjid","Bozor","Stadion"],"Masjid — namoz oʻqiladigan muqaddas joy."],
+["O",0,"Tozalik haqida nima deyiladi?",["Tozalik — imonning yarmi","Tozalik shart emas","Tozalik faqat bayramda"],"Paygʻambarimiz: «Tozalik imonning yarmidir». Qoʻlimizni, kiyimimizni toza tutamiz."],
+["D",0,"Toʻgʻri yoki notoʻgʻri: Alloh bizni koʻrib turadi.",["Toʻgʻri","Notoʻgʻri"],"Alloh taolo hamma narsani koʻrib va eshitib turadi."],
+["D",1,"Kuniga necha vaqt namoz oʻqiladi?",["Besh vaqt","Ikki vaqt","Yetti vaqt"],"Bomdod, peshin, asr, shom va xufton — kuniga besh vaqt namoz."],
+["D",1,"Oxirgi paygʻambar kim?",["Muhammad sollallohu alayhi vasallam","Muso alayhissalom","Nuh alayhissalom"],"Paygʻambarimiz Muhammad sollallohu alayhi vasallam — oxirgi paygʻambar."],
+["D",1,"Muqaddas kitobimiz qaysi?",["Qurʼoni karim","Ertaklar kitobi","Lugʻat"],"Qurʼoni karim — Alloh taoloning kalomi."],
+["D",1,"Roʻza qaysi oyda tutiladi?",["Ramazon oyida","Muharram oyida","Rajab oyida"],"Ramazon oyida musulmonlar roʻza tutishadi — bu farz."],
+["A",1,"Gʻiybat nima?",["Birovning orqasidan yomon gapirish","Doʻstga sovgʻa berish","Salom berish"],"Gʻiybat — gunoh. Birovning orqasidan yomon gapirmaymiz."],
+["O",1,"Masjidga qaysi oyoq bilan kiramiz?",["Oʻng oyoq bilan","Chap oyoq bilan","Sakrab"],"Masjidga oʻng oyoq bilan kiramiz, chiqishda chap oyoq bilan chiqamiz."],
+["O",1,"Kattalar kirib kelsa nima qilamiz?",["Salom berib, hurmat qilamiz","Eʻtibor bermaymiz","Qochib ketamiz"],"Kattalarni hurmat qilish, kichiklarga mehribon boʻlish — odobning belgisi."],
+["D",1,"Hech kim koʻrmasa ham yomon ish qilmasligimiz uchun nimani eslaymiz?",["Alloh koʻrib turadi","Hech kim bilmaydi","Bugun dam olish kuni"],"Alloh taolo hamma narsani koʻrib turadi — bu bizni yomonlikdan saqlaydi."],
+["D",1,"Kunning birinchi namozi qaysi?",["Bomdod","Shom","Xufton"],"Bomdod namozi tong otganda oʻqiladi — kunning birinchi namozi."],
+["D",1,"Jumʼa namozi haftaning qaysi kunida oʻqiladi?",["Juma kuni","Dushanba kuni","Shanba kuni"],"Juma — musulmonlar uchun muborak kun. Juma namozi jamoat bilan oʻqiladi."],
+["D",1,"Qurʼoni karim qaysi tilda nozil boʻlgan?",["Arab tilida","Oʻzbek tilida","Ingliz tilida"],"Qurʼoni karim arab tilida nozil boʻlgan. Uning maʼnolari barcha tillarga tarjima qilingan."],
+["D",1,"Qurʼonning birinchi surasi qaysi?",["Fotiha","Ixlos","Nos"],"Fotiha surasi Qurʼonni ochadi va har namozda oʻqiladi."],
+["D",1,"Xato qilsak, Allohdan kechirim soʻrab nima deymiz?",["Astagʻfirulloh","Xayr","Barakalla"],"«Astagʻfirulloh» — «Allohdan kechirim soʻrayman» degani."],
+["D",1,"Paygʻambarimiz qaysi shaharda tugʻilganlar?",["Makkada","Toshkentda","Qohirada"],"Paygʻambarimiz sollallohu alayhi vasallam Makkada tugʻilganlar."],
+["D",1,"Paygʻambarimiz Makkadan qaysi shaharga hijrat qilganlar?",["Madinaga","Samarqandga","Istanbulga"],"Hijrat — Makkadan Madinaga koʻchish. Islom yil sanogʻi shundan boshlanadi."],
+["A",1,"Boʻlmagan gapni birovga yopishtirish nima deyiladi?",["Boʻhton — katta gunoh","Hazil","Yordam"],"Birovga yolgʻon tuhmat qilmaymiz. Bu — boʻhton."],
+["A",1,"Yaxshi ish qilganimiz uchun Alloh nima beradi?",["Savob","Jazo","Hech narsa"],"Har bir yaxshi ish uchun Alloh taolo savob beradi."],
+["O",1,"Xato qilib qoʻysak nima qilamiz?",["Kechirim soʻraymiz","Yashiramiz","Boshqani ayblaymiz"],"Kechirim soʻrash — jasorat belgisi."],
+["O",1,"Birovning uyiga kirishdan oldin nima qilamiz?",["Ruxsat soʻraymiz","Toʻgʻri kirib ketamiz","Derazadan qaraymiz"],"Birovning uyiga ruxsat soʻrab kiramiz. Bu Qurʼon odobi."],
+["O",1,"Ovqatdan keyin shukr qilib nima deymiz?",["Alhamdulillah","Bismillah","Xayr"],"Ovqatdan keyin Allohga shukr qilib «Alhamdulillah» deymiz."],
+["A",1,"Ota-onamiz charchagan boʻlsa nima qilamiz?",["Uyda yordam beramiz","Oʻynayveramiz","Baqiramiz"],"Uyda yordam berish ota-onaning dilini xursand qiladi."],
+["D",1,"Ramazonda iftor qachon qilinadi?",["Shom vaqtida, quyosh botgach","Tong payti","Tushda"],"Roʻzador shom vaqtida, quyosh botgach iftor qiladi."],
+["D",1,"«Alhamdulillah» nima degani?",["Allohga hamd boʻlsin","Xayrli tong","Rahmat, doʻstim"],"«Alhamdulillah» — «barcha hamd Allohgadir». Shukr qilganda aytamiz."],
+["D",1,"Namozda yuzimizni qaysi tomonga qilamiz?",["Qibla tomonga","Quyosh tomonga","Eshik tomonga"],"Qibla — Makkadagi Kaʼba tomon. Dunyoning hamma yerida musulmonlar unga yuzlanadi."],
+["A",1,"Toʻgʻri yoki notoʻgʻri: gʻiybat qilish yaxshi ishdir.",["Notoʻgʻri","Toʻgʻri"],"Gʻiybat — gunoh. Birovni orqasidan yomon gapirmaymiz."],
+["D",1,"Toʻgʻri yoki notoʻgʻri: roʻza Ramazon oyida tutiladi.",["Toʻgʻri","Notoʻgʻri"],"Ramazon oyida roʻza tutish — Islomning besh ustunidan biri."],
+["D",2,"Islomning besh ustunidan biri qaysi?",["Zakot","Futbol","Sayohat","Rasm chizish"],"Islom besh ustunda turadi: kalima, namoz, roʻza, zakot va haj."],
+["D",2,"«La ilaha illalloh» nima degani?",["Allohdan boshqa iloh yoʻq","Bugun havo yaxshi","Hammamiz birgamiz","Salom, doʻstim"],"Bu — kalimai tavhid. Alloh yagona ekanini bildiradi."],
+["D",2,"Qurʼoni karimda nechta sura bor?",["114 ta","100 ta","99 ta","120 ta"],"Qurʼoni karim 114 ta suradan iborat."],
+["D",2,"Kaʼba qaysi shaharda joylashgan?",["Makkai mukarramada","Madinai munavvarada","Toshkentda","Buxoroda"],"Kaʼba Makkada. Haj va umra shu yerda qilinadi."],
+["A",2,"Qoʻshnimiz bilan qanday munosabatda boʻlamiz?",["Mehribon boʻlamiz, yordam beramiz","Bezovta qilamiz","Gaplashmaymiz"],"Islomda qoʻshnining haqqi katta. Unga yaxshilik qilamiz."],
+["A",2,"Birovning narsasini ruxsatsiz olish nima?",["Oʻgʻirlik — gunoh","Yordam","Sovgʻa","Oʻyin"],"Birovning narsasiga ruxsatsiz tegmaymiz. Kerak boʻlsa, soʻrab olamiz."],
+["D",2,"Alloh taoloning goʻzal ismlaridan biri qaysi?",["Ar-Rahmon (Mehribon)","Al-Qalam (Qalam)","Ash-Shams (Quyosh)","Al-Bahr (Dengiz)"],"Alloh taolo Ar-Rahmon va Ar-Rahim — Mehribon va Rahmli."],
+["D",2,"Islomda ikki katta bayram qaysilar?",["Ramazon va Qurbon hayiti","Navroʻz va Mustaqillik","Yangi yil va tugʻilgan kun","Hech biri"],"Ramazon hayiti va Qurbon hayiti — musulmonlarning ikki katta bayrami."],
+["D",2,"Islomning beshta arkonidan qaysi biri Makkaga borib qilinadi?",["Haj","Zakot","Roʻza","Namoz"],"Haj — imkoni bor musulmon umrida bir marta Makkaga borib ado etadigan ibodat."],
+["D",2,"Zakot nima?",["Boy kishining mulkidan muhtojlarga beradigan haqi","Bayram sovgʻasi","Oʻyin turi","Bayram taomi"],"Zakot — Islomning besh ustunidan biri; muhtojlarga yordam."],
+["D",2,"Qurʼonni Paygʻambarimizga yetkazgan farishta kim?",["Jabroil alayhissalom","Mikoil alayhissalom","Isrofil alayhissalom","Azroil alayhissalom"],"Alloh vahyni Jabroil alayhissalom orqali yuborgan."],
+["D",2,"Qurʼon qaysi kechada nozil boʻla boshlagan?",["Qadr kechasi","Navroʻz kechasi","Yangi yil kechasi","Tugʻilgan kun kechasi"],"Qadr kechasi — ming oydan yaxshi kecha, Ramazon oyida."],
+["D",2,"Birinchi inson va birinchi paygʻambar kim?",["Odam alayhissalom","Nuh alayhissalom","Iso alayhissalom","Yusuf alayhissalom"],"Odam alayhissalom — birinchi inson va birinchi paygʻambar."],
+["D",2,"Alloh amri bilan katta kema yasagan paygʻambar kim?",["Nuh alayhissalom","Yunus alayhissalom","Dovud alayhissalom","Ismoil alayhissalom"],"Nuh alayhissalom Alloh amri bilan katta kema yasagan va imonlilar qutulgan."],
+["D",2,"Baliqning qornida qolib, tavba qilgan paygʻambar kim?",["Yunus alayhissalom","Muso alayhissalom","Zakariyo alayhissalom","Ayyub alayhissalom"],"Yunus alayhissalom tavba qilgan va Alloh uni qutqargan."],
+["D",2,"Kaʼbaning poydevorini koʻtargan ota-oʻgʻil kimlar?",["Ibrohim va Ismoil alayhimassalom","Nuh va Som","Muso va Horun","Dovud va Sulaymon"],"Ibrohim va Ismoil alayhimassalom Allohning amri bilan Kaʼbani qurganlar."],
+["D",2,"Hajda Arafotda nima qilinadi?",["Turib duo qilinadi","Savdo qilinadi","Yugurish musobaqasi","Uxlanadi"],"Arafotda turish — hajning eng muhim amali."],
+["A",2,"Ota-onaga «uf» deb ham aytmaslik haqida qayerda buyurilgan?",["Qurʼoni karimda","Ertak kitobida","Gazetada","Lugʻatda"],"Qurʼonda ota-onaga «uf» demaslik va yumshoq gapirish buyurilgan."],
+["A",2,"Paygʻambarimiz bolalarga qanday munosabatda boʻlganlar?",["Mehribon boʻlib, erkalaganlar","Qattiq jahl qilganlar","Eʻtibor bermaganlar","Uzoqlashtirganlar"],"Paygʻambarimiz bolalarga juda mehribon boʻlganlar."],
+["A",2,"«Amonat» nima?",["Birovning ishonib topshirgan narsasi","Oʻzimizning oʻyinchogʻimiz","Yangi kiyim","Bayram sovgʻasi"],"Amonatni asrash va oʻz vaqtida qaytarish — imon belgisi."],
+["A",2,"Vaʼda berdingizmi, nima qilish kerak?",["Vaʼdaga vafo qilish","Unutib yuborish","Faqat kattalarga bajarish","Bajarmaslik"],"Vaʼdaga vafo — moʻminning chiroyli xislati."],
+["D",2,"Alloh taoloning mashhur goʻzal ismlari nechta?",["99 ta","50 ta","10 ta","200 ta"],"Alloh taoloning 99 ta goʻzal ismi (Asmaul husna) mashhur."],
+["D",2,"Islomiy yil sanogʻi nima deyiladi?",["Hijriy","Melodiy","Navroʻz yili","Quyosh yili"],"Hijriy yil sanogʻi Paygʻambarimizning Madinaga hijratidan hisoblanadi."],
+["D",2,"Qurʼonning eng uzun surasi qaysi?",["Baqara","Fotiha","Ixlos","Kavsar"],"Baqara — Qurʼonning eng uzun surasi. Kavsar esa eng qisqasi."],
+["A",2,"Kibr (takabburlik) nima?",["Oʻzini boshqalardan yuqori tutish","Kechirim soʻrash","Yordam berish","Rahmat aytish"],"Kibr — yomon xulq. Kamtarlik esa chiroyli xulq."],
+["A",2,"Sabr nima?",["Qiyinchilikda toqatli boʻlish","Tez jahl qilish","Berilib ketish","Yigʻlab turish"],"Sabr — qiyinchilikda toqat qilish. Alloh sabr qilganlar bilan birga."],
+["D",2,"Toʻgʻri yoki notoʻgʻri: Kaʼba Madinada joylashgan.",["Notoʻgʻri","Toʻgʻri"],"Kaʼba Makkada. Madinada esa Paygʻambarimiz masjidi bor."],
+["O",0,"Yoʻtalganda yoki aksa urganda nima qilamiz?",["Ogʻzimizni yopamiz","Boshqaga qarab baqiramiz","Hech narsa qilmaymiz"],"Aksa yoki yoʻtalda ogʻzimizni yopamiz. Bu — odob va tozalik."],
+["O",0,"Katta odamga qanday murojaat qilamiz?",["«Siz» deb, hurmat bilan","«Sen» deb baqirib","Ismini aytib chaqirib"],"Kattalarga «Siz» deb, hurmat bilan murojaat qilamiz."],
+["O",0,"Uyga kirganda poyabzalni qayerda yechamiz?",["Eshik oldida","Oshxonada","Divanda"],"Poyabzalni eshik oldida yechamiz — uy toza qoladi."],
+["O",0,"Birovning narsasini olishdan oldin nima deymiz?",["«Ruxsat bersangiz?»","Hech narsa demaymiz","«Berib tur!» deb baqiramiz"],"Birovning narsasini olishdan oldin ruxsat soʻraymiz."],
+["A",0,"Doʻstingiz xafa boʻlsa nima qilamiz?",["Yupatamiz","Kulamiz","Hech narsa demaymiz"],"Xafa doʻstni yupatish — mehr belgisi."],
+["A",0,"Mehribon boʻlish nima?",["Hammaga yaxshilik qilish","Hammani urish","Hammadan qochish"],"Mehribonlik — kichigu kattaga yaxshilik qilish."],
+["A",0,"Kichiklarga qanday munosabatda boʻlamiz?",["Mehribon boʻlamiz","Qoʻpol boʻlamiz","Eʻtibor bermaymiz"],"Kichiklarga mehribon boʻlish — yaxshi xulq."],
+["A",0,"Rostgoʻy bolani kimlar yaxshi koʻradi?",["Alloh ham, odamlar ham","Hech kim","Faqat oʻzi"],"Rostgoʻylik — hammaning yoqtiradigan xulqi."],
+["D",0,"Quyosh, suv, havo va ovqat — bular nima?",["Allohning ne'matlari","Oʻyinchoqlar","Hech narsa emas"],"Hamma ne'matlarni Alloh bergan. Shuning uchun shukr qilamiz."],
+["D",0,"Qurʼoni karimni qanday ushlaymiz?",["Hurmat bilan, tahorat bilan","Yerga tashlab","Oyoq bilan"],"Qurʼonni hurmat bilan ushlaymiz va yerga qoʻymaymiz."],
+["D",0,"Roʻza tutganda nimadan tiyilamiz?",["Ovqat va ichimlikdan","Salom berishdan","Oʻqishdan","Uxlashdan"],"Roʻzador tong otgandan shomgacha yeb-ichishdan tiyiladi."],
+["D",1,"Alloh taolo Ibrohim alayhissalomni olovdan qanday qutqargan?",["Olovni sovuq va salomat qilgan","Olov oʻchib qolgan","Yomgʻir yogʻdirgan","U qochib ketgan"],"Alloh: «Ey olov, Ibrohimga sovuq va salomat boʻl!» degan (Anbiyo surasi)."],
+["D",1,"Yusuf alayhissalomni akalari qayerga tashlab ketishgan?",["Quduqqa","Dengizga","Togʻga","Choʻlga"],"Akalari quduqqa tashlagan, lekin Alloh uni asrab, keyin ulugʻ qilgan."],
+["D",1,"Sulaymon alayhissalom kimlar bilan gaplasha olgan?",["Hayvon va qushlar bilan","Faqat odamlar bilan","Hech kim bilan","Faqat baliqlar bilan"],"Alloh Sulaymon alayhissalomga qush va hayvonlar tilini bildirgan (Naml surasi)."],
+["D",1,"Sulaymon alayhissalomga xabar keltirgan qush qaysi?",["Hudhud","Boyqush","Burgut","Kaptar"],"Hudhud qushi Sabo ulkasi haqida xabar keltirgan (Naml surasi)."],
+["D",1,"Muso alayhissalomga qaysi kitob nozil qilingan?",["Tavrot","Zabur","Injil","Qurʼon"],"Tavrot Muso, Zabur Dovud, Injil Iso alayhissalomga nozil boʻlgan."],
+["D",1,"Iso alayhissalomga qaysi kitob nozil qilingan?",["Injil","Tavrot","Zabur","Fotiha"],"Injil Iso alayhissalomga nozil boʻlgan."],
+["D",1,"Dovud alayhissalomga qaysi kitob berilgan?",["Zabur","Tavrot","Injil","Ixlos"],"Zabur — Dovud alayhissalomga berilgan kitob."],
+["D",1,"Qaysi paygʻambar sabr bilan mashhur?",["Ayyub alayhissalom","Qorun","Fir'avn","Abu Lahab"],"Ayyub alayhissalom ogʻir kasallikda ham sabr qilgan."],
+["D",1,"Ismoil alayhissalomning otasi kim?",["Ibrohim alayhissalom","Nuh alayhissalom","Yusuf alayhissalom","Muso alayhissalom"],"Ismoil alayhissalom Ibrohim alayhissalomning oʻgʻli."],
+["D",1,"Qurbon hayiti qaysi paygʻambarning voqeasi bilan bogʻliq?",["Ibrohim alayhissalom","Nuh alayhissalom","Yunus alayhissalom","Dovud alayhissalom"],"Ibrohim alayhissalom Alloh amriga boʻysunib, oʻgʻlini qurbon qilishga tayyor boʻlgan; Alloh uning oʻrniga qoʻy bergan."],
+["D",1,"Paygʻambarimizning otalari kim?",["Abdulloh","Abu Tolib","Abu Bakr","Hamza"],"Otalari Abdulloh, onalari Omina."],
+["D",1,"Paygʻambarimizning birinchi zavjalari kim?",["Xadija roziyallohu anho","Oisha roziyallohu anho","Hafsa roziyallohu anho","Fotima roziyallohu anho"],"Xadija onamiz — Paygʻambarimizning birinchi zavjalari va ilk imon keltirganlardan."],
+["D",1,"Birinchi vahiy qaysi gʻorda nozil boʻlgan?",["Hiro gʻorida","Savr gʻorida","Uhud togʻida","Safo togʻida"],"Birinchi vahiy Hiro gʻorida nozil boʻlgan."],
+["D",1,"Qurʼonning birinchi nozil boʻlgan soʻzi qaysi?",["Iqraʼ — Oʻqi","Qul — Ayt","Bismillah","Alhamd"],"«Iqraʼ» — «Oʻqi!» Alaq surasining birinchi soʻzi."],
+["D",1,"Yoshligida odamlar Paygʻambarimizni qaysi laqab bilan chaqirishgan?",["Al-Amin — Ishonchli","Al-Qavi — Kuchli","Al-Gʻaniy — Boy","Al-Jamil — Chiroyli"],"Rostgoʻyligi va omonatdorligi uchun «Al-Amin» deb atalgan."],
+["D",1,"Islomdagi birinchi muazzin kim?",["Bilol roziyallohu anhu","Abu Bakr roziyallohu anhu","Umar roziyallohu anhu","Ali roziyallohu anhu"],"Bilol ibn Rabah roziyallohu anhu — birinchi muazzin."],
+["D",1,"Paygʻambarimizdan keyingi birinchi xalifa kim?",["Abu Bakr roziyallohu anhu","Umar roziyallohu anhu","Usmon roziyallohu anhu","Ali roziyallohu anhu"],"Abu Bakr as-Siddiq — birinchi xalifa."],
+["D",1,"Islomdagi birinchi masjid sifatida mashhur boʻlgan masjid qaysi?",["Quba masjidi","Aqso masjidi","Ayasofiya","Jome masjidi"],"Quba masjidi Madinada qurilgan birinchi masjid."],
+["D",1,"Paygʻambarimiz masjidi qaysi shaharda?",["Madinada","Makkada","Toshkentda","Quddusda"],"Masjidi Nabaviy Madinai munavvarada."],
+["D",1,"Masjidi Aqso qaysi shaharda?",["Quddusda","Makkada","Madinada","Damashqda"],"Masjidi Aqso Quddusda — musulmonlarning birinchi qiblasi."],
+["D",1,"Peshin namozi farzi necha rakat?",["4","2","3","5"],"Peshin namozining farzi 4 rakat."],
+["D",1,"Shom namozi farzi necha rakat?",["3","2","4","5"],"Shom namozining farzi 3 rakat."],
+["D",1,"Bomdod namozi farzi necha rakat?",["2","3","4","1"],"Bomdod namozining farzi 2 rakat."],
+["D",1,"Namozga qaysi soʻz bilan kiramiz?",["Allohu akbar","Alhamdulillah","Bismillah","Subhanalloh"],"Namozga «Allohu akbar» (takbir) bilan kiramiz."],
+["D",1,"«Allohu akbar» nima degani?",["Alloh buyukdir","Alloh yagonadir","Alloh kechiradi","Allohga hamd"],"«Allohu akbar» — «Alloh buyukdir»."],
+["D",1,"«Subhanalloh» nima degani?",["Alloh kamchilikdan pokdir","Allohga hamd","Alloh buyuk","Alloh kechirsin"],"«Subhanalloh» — Allohning pokligini eslash; hayratlanganda ham aytiladi."],
+["D",1,"«Mashaalloh» qachon aytiladi?",["Chiroyli narsaga qoyil qolganda","Xafa boʻlganda","Ovqat yeyishdan oldin","Uxlashdan oldin"],"«Mashaalloh» — «Alloh xohlagani boʻladi»; yaxshi narsani koʻrganda aytamiz."],
+["D",1,"Yaxshilik qilgan kishiga duo qilib nima deymiz?",["Jazakalloh xayran","Astagʻfirulloh","Bismillah","Allohu akbar"],"«Jazakalloh xayran» — «Alloh sizga yaxshilik bilan mukofot bersin»."],
+["D",1,"Saharlik nima?",["Tong otishdan oldin yeyiladigan ovqat","Shomdagi ovqat","Tushlik","Kechki yopiq ovqat"],"Saharlik — roʻzadan oldin tong otmasdan yeyiladigan ovqat."],
+["D",1,"Ramazon oyidan keyin qaysi bayram keladi?",["Ramazon hayiti","Qurbon hayiti","Navroʻz","Yangi yil"],"Ramazon tugagach, Ramazon hayiti (Fitr) boshlanadi."],
+["D",1,"Imon shartlaridan biri qaysi?",["Farishtalarga imon","Futbolga qiziqish","Pul yigʻish","Sayohat qilish"],"Imon shartlariga Allohga, farishtalar, kitoblar, paygʻambarlar va oxiratga ishonish kiradi."],
+["D",1,"Yaxshi-yomon ishlarni yozib boruvchi farishtalar qanday ataladi?",["Kiromon kotibin","Munkar va Nakir","Harut va Marut","Zabaniya"],"Kiromon kotibin — hurmatli yozuvchi farishtalar."],
+["D",1,"Jonni olish vazifasi qaysi farishtaga topshirilgan?",["Azroil (Malakul mavt)","Jabroil","Mikoil","Isrofil"],"Jon olish Malakul mavt (Azroil) ga topshirilgan."],
+["D",1,"Yomgʻir va rizq bilan mashhur farishta kim?",["Mikoil","Jabroil","Isrofil","Azroil"],"Mikoil alayhissalom rizq va yomgʻir bilan bogʻliq farishta sifatida tanilgan."],
+["D",1,"Qiyomat kuni Sur chalinishi kim bilan bogʻliq?",["Isrofil","Jabroil","Mikoil","Azroil"],"Isrofil alayhissalom Surni chalishi aytilgan."],
+["A",1,"Hadisda «tabassum» haqida nima deyilgan?",["Tabassum — sadaqa","Tabassum — gunoh","Tabassum — zarar","Tabassum — oʻyin"],"«Birodaringga tabassum qilishing — sadaqadir» (Termiziy rivoyati)."],
+["A",1,"Yoʻldagi ozor beradigan narsani olib tashlash nima hisoblanadi?",["Savobli ish","Boʻsh ish","Gunoh","Oʻyin"],"Yoʻldan ozor beradigan narsani olib tashlash — imon shoʻbalaridan (Muslim)."],
+["A",1,"Hadisga koʻra, haqiqiy musulmon kim?",["Qoʻli va tili bilan boshqaga ozor bermaydigan kishi","Koʻp gapiradigan kishi","Faqat boy kishi","Hech kim bilan gaplashmaydigan kishi"],"«Musulmon — boshqa musulmonlar uning qoʻli va tilidan salomat boʻlgan kishidir» (Buxoriy, Muslim)."],
+["A",1,"Hadisga koʻra, haqiqiy kuchli kim?",["Gʻazab paytida oʻzini tutgan kishi","Kurashda yiqitgan kishi","Baqirgan kishi","Eng baland kishi"],"«Kuchli — kurashda yiqitgan emas, gʻazab paytida oʻzini tutgan kishidir» (Buxoriy, Muslim)."],
+["A",1,"Hadisda yaxshilik qilishda kimning haqqi birinchi aytilgan?",["Onaning","Doʻstning","Oʻqituvchining","Qoʻshnining"],"Hadisda: «Onang, keyin onang, keyin onang, keyin otang» deyilgan (Buxoriy, Muslim)."],
+["O",1,"Hadisga koʻra salomni odatda kim birinchi beradi?",["Kichik kattaga","Katta kichikka","Boy kambagʻalga","Hech kim"],"Kichik kattaga salom beradi (Buxoriy rivoyati)."],
+["O",1,"Ovqatni qayerdan yeymiz?",["Oʻz oldimizdan","Hamma joydan titkilab","Boshqaning oldidan","Qoʻl bilan aralashtirib"],"Ovqatni oʻz oldimizdan yeymiz, boshqalarni ham unutmaymiz."],
+["O",1,"Qornimiz toʻqligicha ortiqcha yeyish haqida nima deyiladi?",["Meʼyorida yeyish yaxshi","Koʻp yeyish yaxshi","Yemaslik yaxshi","Faqat shirinlik yeyish yaxshi"],"Islomda meʼyorida yeyish va isrof qilmaslik tavsiya etiladi."],
+["A",1,"Isrof nima?",["Ne'matni behuda sarflash","Tejash","Sadaqa berish","Yordam berish"],"Isrof — ne'matni behuda sarflash. Nonni va suvni asraymiz."],
+["A",1,"Suv haqida qaysi biri toʻgʻri?",["Suvni isrof qilmaymiz","Suvni toʻkib tashlaymiz","Suvga tupuramiz","Suvni doim ochiq qoldiramiz"],"Tahorat paytida ham suvni isrof qilmaymiz."],
+["D",1,"Allohning ne'matlarini sanab tugatib boʻladimi?",["Yoʻq, behisob","Ha","Baʼzan","Faqat bir yilda"],"Allohning ne'matlari behisob (Nahl surasi). Shukr qilamiz."],
+["D",2,"Ulul-azm paygʻambarlardan biri kim?",["Nuh alayhissalom","Yahyo alayhissalom","Zakariyo alayhissalom","Ayyub alayhissalom"],"Ulul-azm: Nuh, Ibrohim, Muso, Iso va Muhammad alayhimussalom."],
+["D",2,"Fil voqeasi qaysi muborak zotning tugʻilgan yilida boʻlgan?",["Paygʻambarimiz Muhammad s.a.v.","Iso alayhissalom","Ibrohim alayhissalom","Yusuf alayhissalom"],"Abraha fillari bilan Kaʼbaga hujum qilganida, Alloh ularni halok qilgan; Paygʻambarimiz oʻsha yili tugʻilganlar."],
+["D",2,"Ashobi kahf (gʻor sohiblari) qancha uxlagani Qurʼonda aytilgan?",["309 yil","3 kun","100 yil","1 yil"],"Kahf surasida ular 300 yil, yana 9 yil uxlagani zikr qilingan."],
+["D",2,"Qurʼonning eng qisqa surasi qaysi?",["Kavsar","Ixlos","Nos","Falaq"],"Kavsar surasi 3 oyatdan iborat."],
+["D",2,"Qaysi sura «Bismillah» bilan boshlanmaydi?",["Tavba","Fotiha","Baqara","Ixlos"],"Tavba surasi «Bismillah» bilan boshlanmaydi."],
+["D",2,"Hadisda Qurʼonning uchdan biriga tenglangan sura qaysi?",["Ixlos","Fotiha","Kavsar","Nos"],"Hadisda Ixlos surasi Qurʼonning uchdan biriga tenglashtirilgan (Buxoriy)."],
+["D",2,"Oyatal-Kursiy qaysi surada?",["Baqara","Oli Imron","Niso","Moida"],"Oyatal-Kursiy — Baqara surasining 255-oyati."],
+["D",2,"Qadr kechasi qaysi sura bilan bogʻliq?",["Qadr surasi","Fil surasi","Mulk surasi","Yosin surasi"],"Qadr surasida bu kecha ming oydan yaxshi deyilgan."],
+["D",2,"Hajda Kaʼbani aylanish nima deyiladi?",["Tavof","Saʼy","Vuquf","Ramiy"],"Kaʼbani 7 marta aylanish — tavof."],
+["D",2,"Safo va Marva oʻrtasida yurish nima deyiladi?",["Saʼy","Tavof","Ihrom","Vuquf"],"Safo va Marva oʻrtasidagi 7 marta qatnov — saʼy."],
+["D",2,"Zamzam quduqi qayerda?",["Makkada, Masjidi Haromda","Madinada","Toshkentda","Quddusda"],"Zamzam quduqi Makkada, Masjidi Harom ichida."],
+["D",2,"Namozda peshonani yerga qoʻyish nima deyiladi?",["Sajda","Ruku","Qiyom","Qaʼda"],"Sajda — Allohga bosh egib, peshonani yerga qoʻyish."],
+["D",2,"Namozda qoʻllarni tizzaga qoʻyib egilish nima deyiladi?",["Ruku","Sajda","Qiyom","Salom"],"Ruku — qoʻllarni tizzaga qoʻyib egilish."],
+["D",2,"Namoz qanday tugaydi?",["Oʻng va chap tomonga salom berish bilan","Takbir bilan","Sajda bilan","Ruku bilan"],"Namoz oʻng va chap tomonga salom berish bilan tugaydi."],
+["D",2,"Tahoratda yuviladigan aʼzolardan biri qaysi?",["Yuz","Orqa","Koʻkrak","Qorin"],"Tahoratda yuz, qoʻllar (tirsakkacha) va oyoqlar (toʻpiqqacha) yuviladi, boshga mash tortiladi."],
+["D",2,"Zakot (pul uchun) qancha miqdorda beriladi?",["Qirqdan bir (2,5%)","Yarmi","Beshdan biri","Yuzdan biri"],"Zakot nisobga yetgan pulning qirqdan bir qismi, ya'ni 2,5% ni tashkil qiladi."],
+["D",2,"Yilda necha hayit namozi bor?",["Ikkita","Bitta","Beshta","Oʻnta"],"Ramazon hayiti va Qurbon hayiti — ikki hayit."],
+["D",2,"Hijriy yilning birinchi oyi qaysi?",["Muharram","Ramazon","Rajab","Shaʼbon"],"Muharram — hijriy yilning birinchi oyi."],
+["D",2,"Ramazon hijriy yilning nechanchi oyi?",["9-oyi","1-oyi","12-oyi","5-oyi"],"Ramazon — hijriy yilning 9-oyi."],
+["D",2,"Qurbon hayiti qaysi oyda?",["Zulhijja","Ramazon","Muharram","Shavvol"],"Qurbon hayiti Zulhijja oyining 10-kuni."],
+["D",2,"Paygʻambarimiz qaysi shaharda vafot etganlar?",["Madinada","Makkada","Quddusda","Toifda"],"Paygʻambarimiz Madinada vafot etganlar va u yerda dafn qilingan."],
+["D",2,"Fotima roziyallohu anho kim?",["Paygʻambarimizning qizlari","Onalari","Singillari","Xolalari"],"Fotima onamiz Paygʻambarimizning qizlari, Hasan va Husaynning onasi."],
+["D",2,"Ikkinchi xalifa kim?",["Umar ibn Xattob roziyallohu anhu","Abu Bakr roziyallohu anhu","Usmon roziyallohu anhu","Ali roziyallohu anhu"],"Umar roziyallohu anhu — ikkinchi xalifa, adolati bilan mashhur."],
+["D",2,"Uhud jangida shahid boʻlgan, «Shahidlar sardori» deb atalgan Paygʻambarimizning amakisi kim?",["Hamza roziyallohu anhu","Abbos roziyallohu anhu","Abu Tolib","Abu Lahab"],"Hamza roziyallohu anhu «Shahidlar sardori» nomi bilan mashhur."],
+["D",2,"Qurʼonda nomi eng koʻp zikr qilingan paygʻambar kim?",["Muso alayhissalom","Ibrohim alayhissalom","Nuh alayhissalom","Iso alayhissalom"],"Qurʼonda Muso alayhissalomning nomi eng koʻp zikr qilingan."],
+["D",2,"Kavsar nima?",["Jannatdagi ulugʻ ne'mat (hovuz/daryo)","Dengiz","Togʻ","Shahar"],"Kavsar — Alloh Paygʻambarimizga bergan koʻp xayr; jannatdagi hovuz sifatida taʼriflangan."],
+["D",2,"Jannatning nechta eshigi bor?",["Sakkizta","Ikkita","Oʻnta","Yettita"],"Hadisga koʻra, Jannatning sakkizta eshigi bor."],
+["D",2,"Jannatdagi «Rayyon» eshigidan kimlar kiradi?",["Roʻza tutuvchilar","Faqat boylar","Hamma","Hech kim"],"Hadisda: «Rayyon» eshigidan roʻzadorlar kiradi."],
+["D",2,"Jannat haqida hadisi qudsiyda nima deyilgan?",["Koʻz koʻrmagan, quloq eshitmagan ne'matlar bor","Hammasi bu dunyodagidek","U yerda hech narsa yoʻq","U faqat tush"],"«Solih bandalarim uchun koʻz koʻrmagan, quloq eshitmagan va qalbga kelmagan narsalarni tayyorlaganman» (Buxoriy, Muslim)."],
+["D",2,"Qurʼonga koʻra jannat bogʻlarining ostidan nima oqadi?",["Daryolar","Qum","Yoʻllar","Mashinalar"],"Qurʼonda koʻp oyatda «ostidan daryolar oqadigan bogʻlar» zikr qilingan."],
+["D",2,"Muhammad surasida jannatda qaysi daryolar zikr qilingan?",["Suv, sut va asal daryolari","Faqat qum daryolari","Faqat yogʻ daryolari","Hech qanday"],"Suvi oʻzgarmaydigan, sutining mazasi oʻzgarmaydigan va tozalangan asal daryolari bor."],
+["D",2,"Jannatga yetaklaydigan asosiy narsa nima?",["Imon va yaxshi amal","Faqat boylik","Faqat nasab","Faqat shuhrat"],"Imon va solih amallar Alloh rahmati bilan jannatga yetaklaydi."],
+["D",2,"«Al-Gʻafur» ismi nima degani?",["Kechiruvchi","Qahrli","Yaratuvchi","Eshituvchi"],"«Al-Gʻafur» — bandalarining gunohini kechiruvchi."],
+["D",2,"«Ar-Roziq» ismi nima degani?",["Rizq beruvchi","Yaratuvchi","Kechiruvchi","Eshituvchi"],"«Ar-Roziq» — barcha jonzotga rizq beruvchi Alloh."],
+["D",2,"«As-Samiʼ» ismi nima degani?",["Eshituvchi","Koʻruvchi","Biluvchi","Yaratuvchi"],"«As-Samiʼ» — Eshituvchi."],
+["D",2,"«Al-Basir» ismi nima degani?",["Koʻruvchi","Eshituvchi","Kuchli","Boy"],"«Al-Basir» — Koʻruvchi."],
+["D",2,"«Al-Xoliq» ismi nima degani?",["Yaratuvchi","Rizq beruvchi","Mehribon","Kechiruvchi"],"«Al-Xoliq» — Yaratuvchi."],
+["A",2,"Hadisga koʻra, Allohga eng suyukli amallardan biri qaysi?",["Vaqtida oʻqilgan namoz","Koʻp uxlash","Koʻp gapirish","Tez yeyish"],"«Allohga eng suyukli amal — vaqtida oʻqilgan namoz» (Buxoriy, Muslim)."],
+["A",2,"Hadisga koʻra, «Sizlarning eng yaxshingiz» kim?",["Qurʼonni oʻrganib, oʻrgatgan kishi","Eng boy kishi","Eng baland kishi","Eng tez yuguruvchi"],"«Sizlarning eng yaxshingiz Qurʼonni oʻrganib, oʻrgatganingizdir» (Buxoriy)."],
+["A",2,"Hadisga koʻra, moʻmin boʻlish uchun nima kerak?",["Oʻzimiz uchun yaxshi koʻrganni birodarimiz uchun ham yaxshi koʻrish","Faqat oʻzimizni oʻylash","Hech kimga yordam bermaslik","Doim talashish"],"«Biringiz oʻzi uchun yaxshi koʻrganni birodari uchun ham yaxshi koʻrmaguncha moʻmin boʻlmaydi» (Buxoriy, Muslim)."],
+["A",2,"Allohga va oxirat kuniga imon keltirgan kishi nima qilishi hadisda aytilgan?",["Yaxshi gapirsin yoki jim tursin","Koʻp gapirsin","Baqirsin","Gʻiybat qilsin"],"«Kim Allohga va oxirat kuniga imon keltirsa, yaxshi gapirsin yoki sukut qilsin» (Buxoriy, Muslim)."],
+["A",2,"Munofiqning belgilaridan biri qaysi?",["Vaʼdaga xilof qilish","Rost gapirish","Omonatni saqlash","Salom berish"],"Hadisda: gapirsa yolgʻon, vaʼda bersa xilof, omonat topshirilsa xiyonat — munofiq belgisi."],
+["A",2,"Hayo (uyat, andisha) haqida hadisda nima deyilgan?",["Hayo imondandir","Hayo gunohdir","Hayo zaiflikdir","Hayo foydasiz"],"«Hayo imondandir» (Buxoriy, Muslim)."],
+["A",2,"Kattalar va kichiklar haqida hadisda nima aytilgan?",["Kichikka rahm qilmagan, kattani hurmat qilmagan biz(dan) emas","Muhim emas","Faqat bayramda hurmat kerak","Faqat qarindoshga kerak"],"«Kichigimizga rahm qilmagan va kattamizning haqqini bilmagan kishi bizdan emas» (Termiziy)."],
+["A",2,"Moʻminlar bir-biriga hadisda nimaga oʻxshatilgan?",["Bir-birini mustahkamlaydigan bino gʻishtlariga","Dushmanga","Begonaga","Raqibga"],"«Moʻmin moʻminga bir-birini mustahkamlaydigan bino kabidir» (Buxoriy, Muslim)."],
+["O",2,"Birovning uyiga kirish uchun necha marta ruxsat soʻraladi?",["Uch marta, ruxsat boʻlmasa qaytiladi","Bir marta","Yuz marta","Hech ham"],"Hadisda uch marta ruxsat soʻrash, ruxsat boʻlmasa qaytish buyurilgan (Buxoriy, Muslim)."],
+["A",2,"Ilm olish haqida Islomda qanday qaraladi?",["Ilm olish ulugʻ amal","Keraksiz ish","Faqat kattalar uchun","Gunoh"],"Qurʼonning birinchi soʻzi «Iqraʼ» — «Oʻqi»; Islomda ilm olish ulugʻlanadi."],
+["A",2,"Qiyinchilikda toqatli boʻlish nima deyiladi?",["Sabr","Kibr","Isrof","Gʻiybat"],"Sabr — qiyinchilikda toqat qilish; Alloh sabr qilganlar bilan birga."],
+["A",2,"Qaysi xulq Alloh va odamlar yoqtiradigan chiroyli xulq?",["Kamtarlik","Kibr","Oʻjarlik","Gʻiybat"],"Kamtarlik — Alloh va odamlar yoqtiradigan xulq."]];
+var PK="1",PN=["Oʻyinchi 1","Oʻyinchi 2","Oʻyinchi 3","Oʻyinchi 4"];
+try{PK=localStorage.getItem("ie_prof")||"1";var pn=JSON.parse(localStorage.getItem("ie_names")||"null");if(pn&&pn.length===4)PN=pn}catch(e){}
+function sk(p){p=p||PK;return p==="1"?"ie_save":"ie_save"+p}
+function defS(){return{lv:1,st:0,tr:[],best:1,snd:1,tts:0,nat:1,seen:{},ans:{O:0,A:0,D:0},ok:{O:0,A:0,D:0},wr:{O:0,A:0,D:0},miss:{},day:"",streak:0,dq:0,dl:0,sd:0,dclaim:0,play:0,learn:{},nick:{},custom:[]}}
+function readS(p){var d=defS();try{var j=JSON.parse(localStorage.getItem(sk(p))||"null");if(j&&typeof j==="object")for(var k in j)d[k]=j[k]}catch(e){}if(d.ttsV!==2){d.tts=1;d.ttsV=2}return d}
+var S=readS(),QB=Q.length;(S.custom||[]).forEach(function(q){Q.push(q)});
+
+function save(){try{localStorage.setItem(sk(),JSON.stringify(S))}catch(e){}}
+var L=1,lives=3,wx=0,dist=1500,v=170,hy=0,vy=0,jumps=0,obs=[],coins=[],parts=[],st="menu",doorT=0,openT=0,invul=0,shake=0,t=0,hintT=0,wrong=0,cq=null,paused=false,used=S.seen||{},hudT=0,introT=0,lastCat="",combo=0,flash=0,hv=0,bq=1,capT=0,distH=2000,isBoss=false;
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x}return a}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
+function resize(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=r.width||300;H=r.height||500;gy=H*.82;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
+window.addEventListener("resize",resize);
+var ac=null;
+function note(f,d,vol){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function fanfareOld(){[523,659,784,1047,1319].forEach(function(f,i){setTimeout(function(){note(f,.35)},i*140)})}
+function fx(x,y,s){parts.push({x:x,y:y,vx:0,vy:-60,l:.8,e:s,g:0,s:22,t:1})}
+function burst(x,y,n){var E=["⭐","🎈","🎉","✨","🌈","💛"];for(var i=0;i<n;i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*340,vy:-Math.random()*320-60,l:1.6+Math.random(),e:E[rnd(E.length)],g:420,s:24})}
+function updHud(){var h="";for(var i=0;i<3;i++)h+=i<lives?"❤️":"🖤";document.getElementById("hp").textContent=h;document.getElementById("lv").textContent=L+"-bosqich";document.getElementById("sc").textContent="⭐ "+S.st;document.getElementById("pg").style.width=Math.min(100,wx/(dist-170)*100)+"%"}
+function card(title,hero,text,pop){ov.className="ov";ov.innerHTML="";ov.hidden=false;hud.hidden=true;var d=el("div","card");d.appendChild(el("h2","",title));d.appendChild(el("div","hero"+(pop?" pop":""),hero));d.appendChild(el("p","",text));ov.appendChild(d);return d}
+function addBtn(d,l,fn,cl){var b=el("button","go"+(cl?" "+cl:""),l);b.addEventListener("click",fn);d.appendChild(b);return b}
+function treasure(){var r=el("div","tr");GF.forEach(function(g,i){var h=S.tr.indexOf(i)>=0;r.appendChild(el("span",h?"":"lock",h?g[0]:"❔"))});return r}
+function menuOld2(){paused=false;st="menu";var d=card("Ilm eshiklari",SPE[(S.lv-1)%6],"Toʻsiqlardan sakrab oʻt, eshikdagi savolga javob ber va sovgʻa ol! Savollar odob, axloq va din haqida.");
+  d.appendChild(treasure());if(ttl())d.appendChild(el("p","",ttl()));d.appendChild(el("p","","Eng yuqori bosqich: "+S.best+" · ⭐ "+S.st));
+  addBtn(d,"Boshlash — "+S.lv+"-bosqich",function(){startLevel(S.lv)});addBtn(d,"📋 Bosqichlarni tanlash",levels,"alt");
+  addBtn(d,S.snd?"🔊 Ovoz yoqilgan":"🔇 Ovoz oʻchiq",function(){S.snd=S.snd?0:1;save();menu()},"alt");addBtn(d,S.mus===0?"🎵 Musiqa oʻchiq":"🎵 Musiqa yoqilgan",function(){S.mus=S.mus===0?1:0;save();menu()},"alt")}
+function genOld(){obs=[];coins=[];var th=TH[(L-1)%4],x=520,gr=Math.max(90,260-L*10);
+  while(x<dist-420){var wide=L>=3&&Math.random()<Math.min(.5,.08*L),o={x:x,w:wide?84:40,e:th.ob[rnd(2)]};obs.push(o);
+    for(var i=0;i<3;i++)coins.push({x:x-44+i*44,h:[62,100,62][i]+(wide?20:0),g:0});
+    x+=o.w+v*1+90+rnd(gr)}}
+function startLevel(l){L=l;touchDay();combo=0;isBoss=l%5===0;bq=isBoss?3:1;lives=3;wx=0;hy=0;vy=0;jumps=0;v=170+Math.min(l,16)*8;dist=1500+Math.min(l,16)*200+(l%5===0?300:0);gen();parts=[];invul=0;wrong=0;st="run";paused=false;hintT=l===1?4:0;introT=2.6;ov.hidden=true;hud.hidden=false;updHud();note(523,.2)}
+function pause(){if(st!=="run"||paused)return;paused=true;save();var d=card("Pauza","⏸️","Dam ol, quyoncha kutadi.");addBtn(d,"Davom etish",function(){paused=false;ov.hidden=true;hud.hidden=false});addBtn(d,"📋 Bosqichlar",levels,"alt");addBtn(d,"Menyu",menu,"alt")}
+document.getElementById("pz").addEventListener("click",pause);
+document.addEventListener("visibilitychange",function(){if(document.hidden)pause()});
+function jump(){if((st!=="run"&&st!=="heaven")||paused||jumps>=2)return;vy=jumps===0?700:620;jumps++;sfxJump(jumps)}
+cv.addEventListener("pointerdown",jump);
+window.addEventListener("keydown",function(e){if(e.code==="Space"||e.key==="ArrowUp"){e.preventDefault();jump()}});
+function pickQOld(){var tr=L<=3?0:L<=8?1:(Math.random()<.35?1:2),p=Q.filter(function(q){return q[1]===tr&&!used[q[2]]});
+  if(!p.length){Q.forEach(function(q){if(q[1]===tr)delete used[q[2]]});p=Q.filter(function(q){return q[1]===tr})}
+  var q=p[rnd(p.length)];used[q[2]]=1;return q}
+function askOld(){st="ask";cq=pickQ();ov.className="ov top";ov.innerHTML="";ov.hidden=false;hud.hidden=true;
+  var d=el("div","card");d.appendChild(el("div","tag",CAT[cq[0]]));d.appendChild(el("h2","",cq[2]));
+  var msg=el("p","",""),opts=shuffle(cq[3].map(function(x,i){return{t:x,ok:i===0}})),bs=[];
+  opts.forEach(function(o){var b=el("button","opt",o.t);bs.push(b);
+    b.addEventListener("click",function(){
+      if(o.ok){bs.forEach(function(x){x.disabled=true});b.classList.add("ok");msg.textContent="Toʻgʻri! Eshik ochilmoqda… 🎉";note(784,.3);setTimeout(function(){ov.hidden=true;hud.hidden=false;st="open";openT=0},900)}
+      else{wrong++;b.classList.add("no");b.disabled=true;msg.textContent="Yana oʻylab koʻr 🙂";note(200,.2)}});
+    d.appendChild(b)});
+  d.appendChild(msg);ov.appendChild(d)}
+function gift(){var gi=(L-1)%GF.length,g=GF[gi],fresh=S.tr.indexOf(gi)<0;if(fresh)S.tr.push(gi);
+  var b=Math.max(4,10-wrong*3)+(fresh?0:5)+(isBoss?30:0);S.st+=b;S.dl++;S.lv=Math.max(S.lv,L+1);S.best=Math.max(S.best,S.lv);save();fanfare();burst(W/2,H*.4,40);st="gift";
+  var d=card("Eshik ochildi! 🎉",g[0],"Sovgʻa: "+g[1]+(fresh?" — xazinangga qoʻshildi!":" (yana bitta!)")+" +"+b+" ⭐",1);
+  if(isBoss){var tp=el("p","","🏅 Yangi unvon: "+bossTitle(L));tp.style.fontWeight="700";d.appendChild(tp)}d.appendChild(el("p","fact","📘 Bilib qoʻy: "+cq[4]));if(dmCheck()){var mp=el("p","","🎯 Kunlik topshiriqlar bajarildi! +20 ⭐");mp.style.fontWeight="700";d.appendChild(mp)}if(S.tts)speak("Bilib qoʻy. "+cq[4]);d.appendChild(treasure());
+  addBtn(d,"Keyingi bosqich ➜",function(){startLevel(L+1)});addBtn(d,"📋 Bosqichlar",levels,"alt");addBtn(d,"Menyu",menu,"alt")}
+function lose(){st="lose";sfxLose();save();var d=card("Bir oz charchadik 🥺",SPE[(L-1)%6],"Hechqisi yoʻq! Yana urinib koʻramizmi?");addBtn(d,"Yana urinish",function(){startLevel(L)});addBtn(d,"📋 Bosqichlar",levels,"alt");addBtn(d,"Menyu",menu,"alt")}
+function updateOld(dt){
+  if(paused)return;
+  t+=dt;invul=Math.max(0,invul-dt);shake=Math.max(0,shake-dt);hintT=Math.max(0,hintT-dt);introT=Math.max(0,introT-dt);
+  if(st==="run"||st==="door"||st==="ask"||st==="open"){vy-=1900*dt;hy+=vy*dt;if(hy<=0){hy=0;vy=0;jumps=0}}
+  if(st==="run"){wx+=v*dt;
+    for(var i=0;i<obs.length;i++){var o=obs[i];if(Math.abs(o.x-wx)<o.w/2+20&&hy<40&&invul<=0){lives--;invul=1.5;shake=.3;vy=380;note(150,.4);updHud();if(lives<=0){lose();return}}}
+    coins.forEach(function(q){if(!q.g&&Math.abs(q.x-wx)<32&&Math.abs(hy+30-q.h)<42){q.g=1;S.st++;note(900+rnd(300),.1,.1);fx(W*.28,gy-q.h-30,"+1");updHud()}});
+    hudT-=dt;if(hudT<=0){hudT=.2;updHud()}
+    if(wx>=dist-170){wx=dist-170;st="door";doorT=.6;updHud()}}
+  else if(st==="door"){doorT-=dt;if(doorT<=0)ask()}
+  else if(st==="open"){openT+=dt;if(wx<dist-20&&openT>.5)wx+=150*dt;if(openT>=1.5)gift()}
+  for(var q=parts.length-1;q>=0;q--){var p=parts[q];p.l-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)parts.splice(q,1)}}
+var THN=["Tonggi oʻrmon","Kuzgi oʻrmon","Gullagan oʻrmon","Tungi oʻrmon"];
+function ell(x,y,rx,ry,rot,f,sk){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fillStyle=f;c.fill();if(sk!==0){c.strokeStyle="#1f2a44";c.lineWidth=sk||3;c.stroke()}}
+function heroOld2(){var x=W*.28;var ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var run=st==="run"&&hy===0,p=run?wx*.05:(hy>0?1.2:0),bob=run?Math.abs(Math.sin(p))*5:0,s1=Math.sin(p*2),s2=Math.sin(p*2+Math.PI),tl=run?Math.sin(p*2)*.18:Math.sin(t*3)*.05;
+  c.save();c.globalAlpha=ha;
+  c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,gy+4,Math.max(14,34-hy*.1),7,0,0,7);c.fill();
+  c.translate(x,gy-hy-bob);c.scale(.85,.85);c.rotate(hy>0?(vy>0?-.18:.12):0);
+  c.fillStyle="#ff4d6d";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.moveTo(6,-50);c.quadraticCurveTo(-18,-50+Math.sin(t*12)*5,-36,-42+Math.sin(t*12+1)*7);c.lineTo(-32,-33+Math.sin(t*12+1)*7);c.quadraticCurveTo(-14,-42,8,-42);c.closePath();c.fill();c.stroke();
+  ell(-14+s1*10,-7-Math.max(0,Math.cos(p*2))*7,14,8,0,"#dcd5ee");
+  ell(-30,-38,10,10,0,"#fff");
+  var bg=c.createLinearGradient(0,-60,0,-14);bg.addColorStop(0,"#ffffff");bg.addColorStop(1,"#dfe6f7");ell(0,-36,28,23,0,bg);
+  ell(8,-30,14,11,0,"#fff6e0",0);
+  ell(-6+s2*10,-7-Math.max(0,Math.cos(p*2+Math.PI))*7,14,8,0,"#eee9f8");
+  ell(16+s1*7,-10-Math.max(0,Math.cos(p*2))*5,9,7,0,"#f4f0fb");
+  c.save();c.translate(11,-76);c.rotate(-.35+tl);ell(0,-22,8,24,0,"#fff");ell(0,-20,4,17,0,"#ffb3c7",0);c.restore();
+  c.save();c.translate(26,-78);c.rotate(.12+tl*.8);ell(0,-22,8,24,0,"#fff");ell(0,-20,4,17,0,"#ffb3c7",0);c.restore();
+  ell(20,-62,21,19,0,"#fff");
+  c.fillStyle="#ff4d6d";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.roundRect(3,-50,34,10,5);c.fill();c.stroke();
+  ell(27,-66,4.5,5.5,0,"#1f2a44",0);ell(28.6,-68,1.6,1.6,0,"#fff",0);
+  ell(31,-56,4,3,0,"#ffb3c7",0);ell(39,-61,3.2,2.5,0,"#ff6b8b",0);
+  c.strokeStyle="#1f2a44";c.lineWidth=2;c.beginPath();c.arc(34,-57,5,.2,1.9);c.stroke();c.beginPath();c.moveTo(38,-58);c.lineTo(50,-60);c.moveTo(38,-56);c.lineTo(50,-54);c.stroke();
+  c.restore()}
+function drawObs(e,x){c.save();c.translate(x,gy);c.shadowColor="rgba(255,255,255,.95)";c.shadowBlur=12;c.lineJoin="round";c.lineWidth=3.5;c.strokeStyle="#1f2a44";var g;
+  if(e==="🪨"){g=c.createLinearGradient(0,-36,0,0);g.addColorStop(0,"#c3cad8");g.addColorStop(1,"#6f788c");c.fillStyle=g;c.beginPath();c.moveTo(-23,0);c.lineTo(-19,-20);c.lineTo(-6,-33);c.lineTo(12,-31);c.lineTo(23,-12);c.lineTo(22,0);c.closePath();c.fill();c.shadowBlur=0;c.stroke();ell(-6,-23,7,3.5,-.5,"rgba(255,255,255,.6)",0)}
+  else if(e==="🪵"){c.fillStyle="#b5733a";c.beginPath();c.roundRect(-24,-30,44,30,8);c.fill();c.shadowBlur=0;c.stroke();c.strokeStyle="#7a4a22";c.lineWidth=2;c.beginPath();c.moveTo(-16,-20);c.lineTo(8,-20);c.moveTo(-12,-10);c.lineTo(12,-10);c.stroke();ell(20,-15,8,15,0,"#f0b878");ell(20,-15,3,6,0,"#c9884a",0)}
+  else if(e==="🌵"){c.fillStyle="#35b862";c.beginPath();c.roundRect(-10,-46,20,46,10);c.fill();c.shadowBlur=0;c.stroke();c.beginPath();c.roundRect(-24,-32,12,18,6);c.fill();c.stroke();c.beginPath();c.roundRect(12,-38,12,20,6);c.fill();c.stroke();ell(-4,-30,2.5,10,0,"rgba(255,255,255,.4)",0)}
+  else if(e==="🍂"){var P=[[-13,-13,13],[0,-19,16],[13,-13,13]];c.lineWidth=7;P.forEach(function(a){c.beginPath();c.arc(a[0],a[1],a[2],0,7);c.stroke()});c.shadowBlur=0;c.fillStyle="#34a853";P.forEach(function(a){c.beginPath();c.arc(a[0],a[1],a[2],0,7);c.fill()});ell(-7,-14,3.2,3.2,0,"#ff4d6d",0);ell(6,-22,3.2,3.2,0,"#ff4d6d",0);ell(14,-12,3.2,3.2,0,"#ff4d6d",0)}
+  else{c.fillStyle="#e8893a";c.beginPath();c.roundRect(-20,-40,40,40,6);c.fill();c.shadowBlur=0;c.stroke();c.lineWidth=2.5;c.beginPath();c.moveTo(-20,-40);c.lineTo(20,0);c.moveTo(20,-40);c.lineTo(-20,0);c.stroke();c.lineWidth=3;c.strokeRect(-14,-34,28,28)}
+  c.restore()}
+function ambientOld(){var k=(L-1)%4,i;for(i=0;i<9;i++){var ph=i*1.7,sx=(((i*97-wx*.35+t*20)%(W+60))+W+60)%(W+60)-30,sy;
+  if(k===3){sy=gy*.3+(i*41)%(gy*.55)+Math.sin(t*1.5+ph)*14;c.fillStyle="rgba(255,244,150,"+(.5+.5*Math.sin(t*3+ph))+")";c.beginPath();c.arc(sx,sy,3.2,0,7);c.fill()}
+  else{sy=(t*(k===1?40:55)+i*83)%gy;em(k===0?"🌸":k===1?"🍂":"🍃",sx+Math.sin(t*2+ph)*10,sy,18,t+ph)}}}
+function birdOld(){if(st==="menu")return;var x=W*.28+70+Math.sin(t*1.3)*14,y=gy-150+Math.sin(t*2.2)*14-hy*.3,f=Math.sin(t*14);c.save();c.translate(x,y);ell(0,0,15,11,0,"#4aa8ff");ell(-4,2,9,6,0,"#8fd0ff",0);c.save();c.translate(-3,-4);c.rotate(f*.7-.4);ell(-4,-6,6,12,-.5,"#2f86e0");c.restore();ell(10,-5,8,8,0,"#4aa8ff");c.fillStyle="#ffb703";c.strokeStyle="#1f2a44";c.lineWidth=2.5;c.beginPath();c.moveTo(16,-6);c.lineTo(25,-3);c.lineTo(16,-1);c.closePath();c.fill();c.stroke();ell(11,-7,2.2,2.2,0,"#1f2a44",0);c.restore()}
+function bannerOld(){if(introT<=0||st!=="run")return;var a=Math.max(0,Math.min(1,introT*2,(2.6-introT)*3)),s=L+"-bosqich · "+THN[(L-1)%4]+"  "+"★".repeat(Math.min(5,Math.ceil(L/3)));c.save();c.globalAlpha=a;c.font="700 22px Fredoka,sans-serif";var tw=c.measureText(s).width+36;c.fillStyle="#ffd23f";c.strokeStyle="#1f2a44";c.lineWidth=4;c.beginPath();c.roundRect(W/2-tw/2,H*.2,tw,46,23);c.fill();c.stroke();c.fillStyle="#1f2a44";c.textAlign="center";c.textBaseline="middle";c.fillText(s,W/2,H*.2+24);c.restore()}
+var PAL=[
+{sk:["#4e9fe0","#a6dbf6","#fff0c8"],mt:["#9db4d1","#7d98b8"],hl:["#86d36c","#5bb447"],tr:["#2f8f3e","#5cc152"],gr:["#74cc55","#4ba43a"],so:["#8a6038","#6b4627"],fl:["#ff6b8b","#ffd23f","#ffffff"]},
+{sk:["#7f6ad0","#ff9e7a","#ffe2a0"],mt:["#b56a8e","#99557f"],hl:["#d6a35c","#bd8640"],tr:["#8f5a2b","#e09a45"],gr:["#c9aa52","#a08537"],so:["#7a4b2a","#5c3720"],fl:["#ff6b6b","#ffd23f","#ff9f1c"]},
+{sk:["#5fb7a8","#bfe8c8","#f2fbd2"],mt:["#4d8f87","#3f7d77"],hl:["#4faa62","#378c50"],tr:["#1f6b3a","#46a85a"],gr:["#56b04e","#368f3c"],so:["#6b4a2d","#4f361f"],fl:["#c77dff","#ffffff","#ffd23f"]},
+{sk:["#0a0f2e","#272a70","#6a4fb3"],mt:["#3d3c8a","#2f2f6e"],hl:["#4a459e","#38337f"],tr:["#262b66","#4a4fa6"],gr:["#4a60b4","#34469a"],so:["#2b2750","#1f1b3d"],fl:["#9ad1ff","#ffffff","#ffd6ff"]}];
+function hs(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+function tree(x,s,P,pine){var b=gy+2,h=52*s,g,j;
+  if(pine){c.fillStyle="#5b3a1e";c.fillRect(x-4*s,b-18*s,8*s,18*s);for(j=0;j<3;j++){var wy=b-14*s-j*24*s,ww=(34-j*8)*s;g=c.createLinearGradient(x-ww,0,x+ww,0);g.addColorStop(0,P.tr[1]);g.addColorStop(1,P.tr[0]);c.fillStyle=g;c.beginPath();c.moveTo(x,wy-40*s);c.lineTo(x+ww,wy);c.lineTo(x-ww,wy);c.closePath();c.fill()}return}
+  g=c.createLinearGradient(x-6*s,0,x+6*s,0);g.addColorStop(0,"#9a6733");g.addColorStop(1,"#5b3a1e");c.fillStyle=g;c.beginPath();c.moveTo(x-7*s,b);c.lineTo(x-3*s,b-h);c.lineTo(x+3*s,b-h);c.lineTo(x+7*s,b);c.fill();
+  [[0,-62,30],[-20,-46,24],[20,-46,24],[0,-40,22]].forEach(function(a){var cx=x+a[0]*s,cy=b+a[1]*s,rg=c.createRadialGradient(cx-8*s,cy-8*s,3,cx,cy,a[2]*s);rg.addColorStop(0,P.tr[1]);rg.addColorStop(1,P.tr[0]);c.fillStyle=rg;c.beginPath();c.arc(cx,cy,a[2]*s,0,7);c.fill()})}
+function flower(x,P,sd){var h=12+hs(sd)*8,sw=Math.sin(t*2+sd)*2,col=P.fl[Math.floor(hs(sd+3)*3)];c.strokeStyle="#3f8f3a";c.lineWidth=2;c.beginPath();c.moveTo(x,gy+2);c.lineTo(x+sw,gy-h);c.stroke();c.fillStyle=col;for(var j=0;j<5;j++){c.beginPath();c.arc(x+sw+Math.cos(j*1.256)*4,gy-h+Math.sin(j*1.256)*4,3,0,7);c.fill()}c.fillStyle="#ffd23f";c.beginPath();c.arc(x+sw,gy-h,2.2,0,7);c.fill()}
+function sceneOld2(){var k=(L-1)%4,P=PAL[k],sp=wx,i,j,g,sx=W*.78,sy=H*.14;
+  g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,P.sk[0]);g.addColorStop(.6,P.sk[1]);g.addColorStop(1,P.sk[2]);c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+  if(k===3)for(i=0;i<24;i++){c.fillStyle="rgba(255,255,255,"+(.35+.45*Math.sin(t*2+i))+")";c.beginPath();c.arc((i*53)%W,(i*37)%(gy*.6),1.2+(i%3)*.5,0,7);c.fill()}
+  g=c.createRadialGradient(sx,sy,6,sx,sy,k===3?90:130);g.addColorStop(0,k===3?"rgba(200,220,255,.6)":(k===1?"rgba(255,170,90,.7)":"rgba(255,244,170,.85)"));g.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(sx-140,sy-140,280,280);
+  if(k<2){c.save();c.translate(sx,sy);c.rotate(t*.1);c.fillStyle="rgba(255,248,200,.07)";for(i=0;i<8;i++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(0,0);c.lineTo(330,-34);c.lineTo(330,34);c.fill()}c.restore()}
+  c.fillStyle=k===3?"#fffbe6":(k===1?"#ffd9a0":"#fff6c2");c.beginPath();c.arc(sx,sy,k===3?24:28,0,7);c.fill();
+  if(k===3){c.fillStyle="rgba(190,190,210,.5)";c.beginPath();c.arc(sx-8,sy-4,5,0,7);c.arc(sx+7,sy+7,4,0,7);c.arc(sx+5,sy-9,3,0,7);c.fill()}
+  if(k!==3)for(i=0;i<3;i++){var cx=(((i*230-sp*.05+t*6)%(W+240))+W+240)%(W+240)-120;cloud(cx,H*(.2+i*.09),1-i*.1)}
+  if(k<3)for(i=0;i<3;i++){var bx=(((i*170-t*28)%(W+120))+W+120)%(W+120)-60,by=H*(.1+i*.045)+Math.sin(t+i)*6,fl=Math.sin(t*9+i)*5;c.strokeStyle="#2a3550";c.lineWidth=1.8;c.beginPath();c.moveTo(bx-8,by-fl);c.quadraticCurveTo(bx-3,by-4,bx,by);c.quadraticCurveTo(bx+3,by-4,bx+8,by-fl);c.stroke()}
+  var off=sp*.06,base=Math.floor(off/70),pk=[];g=c.createLinearGradient(0,gy-180,0,gy);g.addColorStop(0,P.mt[0]);g.addColorStop(1,P.mt[1]);c.fillStyle=g;c.beginPath();c.moveTo(-80,gy);
+  for(j=-3;j<W/70+4;j++){var id=base+j,px=j*70-(off%70),h=id%2===0?100+hs(id)*80:30+hs(id)*25;c.lineTo(px,gy-h);if(id%2===0&&h>150&&k<2)pk.push([px,gy-h])}
+  c.lineTo(W+90,gy);c.fill();
+  c.fillStyle="rgba(255,255,255,.92)";pk.forEach(function(a){c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(a[0]-15,a[1]+24);c.lineTo(a[0]-4,a[1]+19);c.lineTo(a[0]+3,a[1]+26);c.lineTo(a[0]+15,a[1]+24);c.closePath();c.fill()});
+  var m0=Math.floor(sp*.1/520);for(j=-1;j<W/520+2;j++){var mi=m0+j;if(hs(mi+11)<.6){var mx=j*520-(sp*.1%520)+hs(mi)*200,my=gy-58;c.fillStyle=P.hl[0];c.beginPath();c.ellipse(mx,gy-34,70,24,0,Math.PI,0);c.fill();c.fillStyle=k===3?"#6a68b8":(k===1?"#f3d4ae":"#f1e8d8");c.fillRect(mx-16,my,32,20);c.beginPath();c.arc(mx,my,14,Math.PI,0);c.fill();c.fillRect(mx+22,my-24,5,44);c.beginPath();c.moveTo(mx+20,my-24);c.lineTo(mx+24.5,my-37);c.lineTo(mx+29,my-24);c.fill();c.fillStyle="#d9b24a";c.beginPath();c.arc(mx,my-15,2,0,7);c.fill();c.fillStyle=k===3?"#ffe9a0":"#6aa6d8";c.fillRect(mx-4,my+6,8,14)}}
+  for(i=-1;i<W/200+2;i++){var hx2=i*200-(sp*.12%200);g=c.createLinearGradient(0,gy-70,0,gy);g.addColorStop(0,P.hl[0]);g.addColorStop(1,P.hl[1]);c.fillStyle=g;c.beginPath();c.ellipse(hx2,gy+6,150,70+hs(i+Math.floor(sp*.12/200))*30,0,Math.PI,0);c.fill()}
+  var t0=Math.floor(sp*.25/36);c.fillStyle=P.tr[0];for(j=-1;j<W/36+3;j++){var i2=t0+j;c.beginPath();c.arc(j*36-(sp*.25%36),gy-18-hs(i2+5)*14,9+hs(i2)*7,0,7);c.fill()}
+  var l0=Math.floor(sp*.3/700);for(j=-1;j<W/700+2;j++){var li=l0+j;if(hs(li+21)<.6){var lx=j*700-(sp*.3%700)+hs(li)*250+120;g=c.createLinearGradient(0,gy-30,0,gy-4);g.addColorStop(0,k===3?"#3a4fa0":"#9fdcf8");g.addColorStop(1,k===3?"#24307a":"#3f9fd8");c.fillStyle=g;c.beginPath();c.ellipse(lx,gy-10,130,13,0,0,7);c.fill();c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.5;for(var r=0;r<4;r++){var rx=lx-72+r*46+Math.sin(t*2+r)*6,ry=gy-13+(r%2)*5;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx+18,ry);c.stroke()}}}
+  g=c.createLinearGradient(0,gy-90,0,gy);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,k===3?"rgba(120,130,220,.25)":"rgba(255,255,255,.35)");c.fillStyle=g;c.fillRect(0,gy-90,W,90);
+  var n0=Math.floor(sp*.6/150);for(j=-1;j<W/150+3;j++){var i3=n0+j,tx=j*150-(sp*.6%150)+hs(i3)*50,r3=hs(i3+9),s=.75+hs(i3+2)*.5;
+    if(r3<.62)tree(tx,s,P,k===2);else if(r3<.85){c.fillStyle=P.tr[0];c.beginPath();c.arc(tx,gy-6,16*s,Math.PI,0);c.arc(tx+16*s,gy-4,12*s,Math.PI,0);c.fill()}else{for(var f=0;f<3;f++)flower(tx+f*9,P,i3*7+f)}}
+  g=c.createLinearGradient(0,gy,0,H);g.addColorStop(0,P.gr[0]);g.addColorStop(.12,P.gr[1]);g.addColorStop(.14,P.so[0]);g.addColorStop(1,P.so[1]);c.fillStyle=g;c.fillRect(-10,gy,W+20,H-gy+10);
+  var b0=Math.floor(sp/10);c.fillStyle=P.gr[0];for(i=-1;i<W/10+2;i++){var bi=b0+i,bx2=i*10-(sp%10),bh=6+hs(bi)*9,sw=Math.sin(t*3+bi)*2;c.beginPath();c.moveTo(bx2,gy+3);c.lineTo(bx2+3+sw,gy-bh);c.lineTo(bx2+6,gy+3);c.fill()}
+  var q0=Math.floor(sp/70);for(i=-1;i<W/70+2;i++){var qi=q0+i;ell(i*70-(sp%70)+hs(qi)*40,gy+26+hs(qi+4)*Math.max(10,H-gy-40),5+hs(qi+2)*5,3+hs(qi+1)*3,0,"rgba(255,255,255,.15)",0)}
+  var f0=Math.floor(sp/90);for(i=-1;i<W/90+2;i++){var fi=f0+i;if(hs(fi+7)<.5)flower(i*90-(sp%90)+hs(fi)*50,P,fi)}}
+function drawObs2(e,x){c.save();c.translate(x,gy);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=12;c.lineJoin="round";c.lineWidth=3;c.strokeStyle="#3b2616";var g;
+  if(e==="🪨"){g=c.createLinearGradient(-22,-34,22,0);g.addColorStop(0,"#d3d8e2");g.addColorStop(1,"#6a7388");c.fillStyle=g;c.beginPath();c.moveTo(-24,1);c.lineTo(-20,-18);c.lineTo(-8,-32);c.lineTo(10,-34);c.lineTo(22,-18);c.lineTo(25,1);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+    c.fillStyle="rgba(40,50,70,.22)";c.beginPath();c.moveTo(4,-33);c.lineTo(22,-18);c.lineTo(25,1);c.lineTo(8,1);c.closePath();c.fill();
+    ell(-10,-26,8,3,-.4,"rgba(255,255,255,.55)",0);ell(-14,-9,9,4,0,"#4fa84a",0);ell(-5,-11,5,3,0,"#6cc35e",0);c.strokeStyle="rgba(40,50,70,.5)";c.lineWidth=1.5;c.beginPath();c.moveTo(2,-28);c.lineTo(-2,-16);c.lineTo(6,-8);c.stroke()}
+  else if(e==="🪵"){g=c.createLinearGradient(0,-32,0,0);g.addColorStop(0,"#c58a4d");g.addColorStop(1,"#7a4a22");c.fillStyle=g;c.beginPath();c.roundRect(-26,-32,46,32,9);c.fill();c.shadowBlur=0;c.stroke();
+    c.strokeStyle="rgba(60,35,15,.55)";c.lineWidth=1.8;for(var q=0;q<4;q++){c.beginPath();c.moveTo(-20+q*9,-28);c.quadraticCurveTo(-17+q*9,-16,-20+q*9,-4);c.stroke()}
+    ell(20,-16,9,16,0,"#efc088",3);ell(20,-16,6,11,0,"rgba(150,95,45,.6)",0);ell(20,-16,3,6,0,"rgba(120,70,30,.7)",0);
+    ell(-14,-31,9,3.5,0,"#4fa84a",0);ell(-6,-33,1.8,4,0,"#fff",0);ell(-6,-37,5,3.2,0,"#e63946",0)}
+  else if(e==="🌵"){g=c.createLinearGradient(-10,0,10,0);g.addColorStop(0,"#2f9e56");g.addColorStop(.5,"#52d17c");g.addColorStop(1,"#2a8a4c");c.fillStyle=g;c.beginPath();c.roundRect(-10,-46,20,47,10);c.fill();c.shadowBlur=0;c.stroke();c.beginPath();c.roundRect(-25,-33,13,19,6);c.fill();c.stroke();c.beginPath();c.roundRect(12,-40,13,21,6);c.fill();c.stroke();
+    c.strokeStyle="rgba(20,90,50,.5)";c.lineWidth=1.5;[-4,0,4].forEach(function(dx){c.beginPath();c.moveTo(dx,-42);c.lineTo(dx,-3);c.stroke()});ell(0,-49,5,4,0,"#ff7aa8",1.5);ell(0,-49,2,2,0,"#ffd23f",0)}
+  else if(e==="🍂"){var P2=[[-14,-12,13],[0,-19,16],[14,-12,13],[-4,-8,12],[8,-8,12]];c.lineWidth=7;P2.forEach(function(a){c.beginPath();c.arc(a[0],a[1],a[2],0,7);c.stroke()});c.shadowBlur=0;
+    P2.forEach(function(a){var rg=c.createRadialGradient(a[0]-4,a[1]-5,2,a[0],a[1],a[2]);rg.addColorStop(0,"#6fd36a");rg.addColorStop(1,"#2e9448");c.fillStyle=rg;c.beginPath();c.arc(a[0],a[1],a[2],0,7);c.fill()});[[-8,-14],[5,-23],[14,-10],[-14,-6],[2,-8]].forEach(function(b){ell(b[0],b[1],3,3,0,"#e63946",1)})}
+  else{g=c.createLinearGradient(-20,0,20,0);g.addColorStop(0,"#8a5a2b");g.addColorStop(.5,"#b97c42");g.addColorStop(1,"#6e451f");c.fillStyle=g;c.beginPath();c.moveTo(-22,1);c.quadraticCurveTo(-16,-6,-15,-34);c.lineTo(15,-34);c.quadraticCurveTo(16,-6,22,1);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+    ell(0,-34,15,6,0,"#efc088",3);ell(0,-34,10,4,0,"rgba(150,95,45,.6)",0);ell(0,-34,5,2,0,"rgba(120,70,30,.7)",0);ell(-9,-33,6,2.5,0,"#4fa84a",0)}
+  c.restore()}
+function heroOld3(){var x=W*.28;var ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var run=st==="run"&&hy===0,p=run?wx*.055:(hy>0?(vy>0?.3:2.4):0),bob=run?Math.abs(Math.sin(p))*7:Math.sin(t*2),hs1=Math.sin(p),ca=Math.cos(p),earB=run?-.8+Math.sin(p*2)*.1:(hy>0?-.95:-.12+Math.sin(t*1.5)*.04),blink=(t%3.6)>3.45,OL="#4a2f1b";
+  c.save();c.globalAlpha=ha;c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,gy+4,Math.max(14,36-hy*.1),7,0,0,7);c.fill();
+  c.translate(x,gy-hy-bob);c.scale(.9,.9);c.rotate(hy>0?(vy>0?-.22:.14):(run?-.04:0));
+  var fur=c.createLinearGradient(0,-60,0,-10);fur.addColorStop(0,"#e8c9a3");fur.addColorStop(1,"#c39a6b");
+  c.fillStyle="#ff4d5e";c.strokeStyle=OL;c.lineWidth=2.5;c.beginPath();c.moveTo(24,-47);c.quadraticCurveTo(-4,-50+Math.sin(t*11)*5,-26,-40+Math.sin(t*11+1)*8);c.lineTo(-22,-31+Math.sin(t*11+1)*8);c.quadraticCurveTo(0,-40,26,-39);c.closePath();c.fill();c.stroke();
+  ell(-12-hs1*12,-8-Math.max(0,ca)*9,15,6,0,"#b98d5e",2.5);
+  ell(-34,-38,10,9,0,"#fff",2.5);ell(-38,-41,4,3,0,"#f2f2f2",0);
+  ell(0,-34,31,20,-.08,fur,2.5);ell(-12,-30,17,16,0,"#d1a77a",2.5);ell(8,-23,19,8,-.05,"#fff4e2",0);
+  ell(-4+hs1*13,-7-Math.max(0,-ca)*9,17,6.5,0,"#c39a6b",2.5);
+  ell(22-hs1*8,-12-Math.max(0,ca)*7,6,11,-.3+hs1*.25,"#d1a77a",2.5);
+  c.save();c.translate(26,-62);c.rotate(earB);ell(0,-24,7,25,0,"#d4aa7d",2.5);ell(0,-23,3.5,19,0,"#ffb7c5",0);c.restore();
+  c.save();c.translate(33,-62);c.rotate(earB+.3);ell(0,-24,7,25,0,"#e8c9a3",2.5);ell(0,-23,3.5,19,0,"#ffc7d2",0);c.restore();
+  ell(33,-52,16,13,.1,fur,2.5);ell(44,-48,8,6,.15,"#f3e3cf",2.5);
+  c.fillStyle="#ff4d5e";c.strokeStyle=OL;c.lineWidth=2.5;c.beginPath();c.roundRect(18,-47,20,9,4);c.fill();c.stroke();
+  if(blink){c.strokeStyle=OL;c.lineWidth=2;c.beginPath();c.moveTo(32,-55);c.lineTo(38,-55);c.stroke()}else{ell(35,-55,4,4.6,0,"#1f1308",0);ell(36.4,-56.6,1.5,1.5,0,"#fff",0)}
+  ell(50,-50,2.8,2.2,0,"#ff7f9c",0);ell(36,-47,4,2.5,0,"rgba(255,140,160,.55)",0);
+  c.strokeStyle=OL;c.lineWidth=1.6;c.beginPath();c.moveTo(49,-47);c.quadraticCurveTo(46,-44,43,-45);c.stroke();
+  c.strokeStyle="rgba(60,40,25,.7)";c.lineWidth=1.2;c.beginPath();c.moveTo(46,-48);c.lineTo(60,-52);c.moveTo(46,-46);c.lineTo(60,-45);c.stroke();
+  c.restore()}
+function birdOld2(){if(st==="menu")return;var x=W*.28+80+Math.sin(t*1.3)*16,y=gy-155+Math.sin(t*2.2)*14-hy*.3,f=Math.sin(t*16);c.save();c.translate(x,y);c.rotate(Math.sin(t*2.2)*.08);
+  ell(-16,2,12,3.5,.3,"#2a6fc0",2);var bg=c.createLinearGradient(0,-10,0,10);bg.addColorStop(0,"#5bb0ff");bg.addColorStop(1,"#ffe08a");ell(0,0,15,10,0,bg,2.2);ell(4,3,9,6,0,"#fff4cc",0);
+  c.save();c.translate(-2,-4);c.rotate(-.5+f*.8);ell(-3,-9,6,13,-.3,"#2f86e0",2);c.restore();ell(12,-6,8,7.5,0,"#5bb0ff",2.2);
+  c.fillStyle="#ffb703";c.strokeStyle="#4a2f1b";c.lineWidth=1.8;c.beginPath();c.moveTo(19,-8);c.lineTo(27,-5);c.lineTo(19,-3);c.closePath();c.fill();c.stroke();ell(14,-8,2,2,0,"#111",0);ell(14.6,-8.7,.7,.7,0,"#fff",0);c.restore()}
+function bfly(x,y,col,f){var w=8*Math.abs(Math.sin(f))+1;c.save();c.translate(x,y);ell(-w*.6,-3,w,6,-.3,col,1.5);ell(w*.6,-3,w,6,.3,col,1.5);ell(-w*.4,4,w*.7,4,.3,col,1.5);ell(w*.4,4,w*.7,4,-.3,col,1.5);ell(0,0,1.6,6,0,"#3b2616",0);c.restore()}
+function ambient(){var k=(L-1)%4,i,cols=["#ff9ecb","#ffe066","#8fd0ff"];
+  for(i=0;i<9;i++){var ph=i*1.7,sx=(((i*97-wx*.35+t*20)%(W+60))+W+60)%(W+60)-30,sy;
+    if(k===3){sy=gy*.3+(i*41)%(gy*.55)+Math.sin(t*1.5+ph)*14;c.fillStyle="rgba(255,244,150,"+(.5+.5*Math.sin(t*3+ph))+")";c.shadowColor="rgba(255,244,150,.9)";c.shadowBlur=10;c.beginPath();c.arc(sx,sy,2.8,0,7);c.fill();c.shadowBlur=0}
+    else if(k===0&&i<3)bfly(sx,gy*.55+Math.sin(t*1.2+ph)*40+i*20,cols[i],t*14+ph);
+    else{sy=(t*(k===1?40:50)+i*83)%gy;ell(sx+Math.sin(t*2+ph)*12,sy,4.5,2.4,t+ph,k===0?"#ffc2dd":k===1?"#e07b28":"#6fb04a",0)}}}
+function pickQ(){var tr=L<=3?0:L<=8?(Math.random()<.25?0:1):(Math.random()<.35?1:2);if(isBoss)tr=Math.random()<.75?2:1;var p=Q.filter(function(q){return q[1]===tr&&!used[q[2]]});
+  if(!p.length){Q.forEach(function(q){if(q[1]===tr)delete used[q[2]]});p=Q.filter(function(q){return q[1]===tr})}
+  var np=p.filter(function(q){return q[0]!==lastCat});if(np.length)p=np;
+  var q=p[rnd(p.length)];used[q[2]]=1;S.seen=used;lastCat=q[0];return q}
+var CC={O:"#4aa8ff",A:"#ff7aa8",D:"#2fbf8a"},OC=["#4aa8ff","#ff8a5c","#a77bff","#2fbf8a"],LT=["A","B","C","D"],OKS=["Barakalla!","Ajoyib!","Toʻgʻri!","Zoʻr!","Mashaalloh!"];
+function askOld2(){st="ask";cq=pickQ();ov.className="ov top";ov.innerHTML="";ov.hidden=false;hud.hidden=true;
+  var d=el("div","card qc"),hd=el("div","qh",CAT[cq[0]]);hd.style.background=CC[cq[0]];d.appendChild(hd);d.appendChild(el("h2","qt",cq[2]));
+  var msg=el("p","qm",""),opts=shuffle(cq[3].map(function(x,i){return{t:x,ok:i===0}})),bs=[];
+  opts.forEach(function(o,i){var b=el("button","opt"),l=el("span","lt",LT[i]);b.style.background=OC[i];b.appendChild(l);b.appendChild(el("span","ot",o.t));bs.push(b);
+    b.addEventListener("click",function(){
+      if(o.ok){bs.forEach(function(x){x.disabled=true});b.classList.add("ok");l.textContent="✓";msg.textContent=OKS[rnd(OKS.length)]+" Eshik ochilmoqda… 🎉";note(784,.3);burst(W/2,H*.35,18);doorTune();setTimeout(function(){ov.hidden=true;hud.hidden=false;st="open";openT=0},1000)}
+      else{wrong++;b.classList.add("no");b.disabled=true;l.textContent="✕";msg.textContent="Yana oʻylab koʻr 🙂";note(200,.2)}});
+    d.appendChild(b)});
+  d.appendChild(msg);ov.appendChild(d)}
+function drawOld2(){var hx=W*.28;c.save();if(shake>0)c.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+  scene();
+  if(dist-wx<W)door(hx+(dist-wx),st==="open"?Math.min(1,openT/.6):0);
+  obs.forEach(function(o){var sx=hx+(o.x-wx);if(sx<-80||sx>W+80)return;var d=o.x-wx;
+    drawOb(o,sx);
+    if(d>40&&d<320&&st==="run"){var wy=gy-72+Math.sin(t*8)*4;c.fillStyle="#ffd23f";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.moveTo(sx,wy+18);c.lineTo(sx-13,wy-4);c.lineTo(sx+13,wy-4);c.closePath();c.fill();c.stroke();c.fillStyle="#1f2a44";c.font="700 13px Fredoka,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("!",sx,wy+5)}});
+  coins.forEach(function(q){if(q.g)return;var sx=hx+(q.x-wx);if(sx<-30||sx>W+30)return;var cy=gy-q.h-30+Math.sin(t*5+q.x)*3,sc=Math.abs(Math.cos(t*3+q.x*.05))*.7+.3;c.save();c.translate(sx,cy);c.scale(sc,1);var cg=c.createRadialGradient(-3,-3,2,0,0,14);cg.addColorStop(0,"#fff7b0");cg.addColorStop(1,"#ffb703");c.shadowColor="rgba(255,255,255,.95)";c.shadowBlur=10;ell(0,0,13,13,0,cg,3);c.shadowBlur=0;ell(0,0,7,7,0,"rgba(255,255,255,0)",2);c.restore()});
+  hero();ambient();bird();fgrass();
+  parts.forEach(function(p){c.globalAlpha=Math.min(1,p.l);if(p.t){c.font="700 "+p.s+"px Fredoka,sans-serif";c.fillStyle="#ff9f1c";c.textAlign="center";c.fillText(p.e,p.x,p.y)}else em(p.e,p.x,p.y,p.s,p.l*3);c.globalAlpha=1});
+  if(hintT>0&&st==="run"){c.font="700 20px Fredoka,sans-serif";var hs2="👆 Sakrash uchun ekranga bos!",tw=c.measureText(hs2).width+28;c.fillStyle="#fff";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.roundRect(W/2-tw/2,H*.3,tw,40,16);c.fill();c.stroke();c.fillStyle="#1f2a44";c.textAlign="center";c.textBaseline="middle";c.fillText(hs2,W/2,H*.3+21)}
+  banner();c.restore()}
+var KT=[["puddle","rock","log","hog","frog","bush"],["cactus","rock","puddle","turtle","stump","log"],["log","bush","stump","puddle","hog","frog"],["rock","stump","puddle","turtle","frog","log"]];
+var OD={rock:[44,34],log:[52,30],stump:[40,34],bush:[48,30],cactus:[40,46],puddle:[72,0],hog:[40,28],turtle:[44,28],frog:[34,24]},ANI={hog:1,turtle:1,frog:1};
+var MAPE={rock:"🪨",log:"🪵",cactus:"🌵",bush:"🍂",stump:"🧱"};
+function genOld2(){obs=[];coins=[];var k=(L-1)%4,x=520,gr=Math.max(90,260-L*10),last="";
+  while(x<dist-420){var kd=KT[k][rnd(6)],tr=0;while((kd===last||(L<2&&ANI[kd]))&&tr++<10)kd=KT[k][rnd(6)];last=kd;
+    var d=OD[kd],o={k:kd,x:x,w:d[0],h:d[1],vx:kd==="hog"?-70:kd==="turtle"?-28:kd==="frog"?-45:0,ph:Math.random()*6,hop:0},right=x+d[0]/2;obs.push(o);
+    for(var i=0;i<3;i++)coins.push({x:x-44+i*44,h:[62,100,62][i],g:0});
+    if(L>=4&&!ANI[kd]&&kd!=="puddle"&&d[0]<=48&&Math.random()<Math.min(.35,.1+.03*L)){var k2=["rock","stump","bush","log"][rnd(4)],d2=OD[k2];if(d[0]+d2[0]<=100){var o2={k:k2,x:x+(d[0]+d2[0])/2+4,w:d2[0],h:d2[1],vx:0,ph:0,hop:0};obs.push(o2);right=o2.x+d2[0]/2}}
+    x=right+30+v*1+90+(ANI[kd]?60:0)+rnd(gr)}}
+function updateOld2(dt){
+  if(paused)return;
+  t+=dt;invul=Math.max(0,invul-dt);shake=Math.max(0,shake-dt);hintT=Math.max(0,hintT-dt);introT=Math.max(0,introT-dt);
+  if(st==="run"||st==="door"||st==="ask"||st==="open"){vy-=1900*dt;hy+=vy*dt;if(hy<=0){hy=0;vy=0;jumps=0}}
+  if(st==="run"){wx+=v*dt;
+    for(var i=0;i<obs.length;i++){var o=obs[i];if(o.vx&&Math.abs(o.x-wx)<800)o.x+=o.vx*dt;if(o.k==="frog")o.hop=Math.abs(Math.sin(t*3+o.ph))*26;
+      var dx=Math.abs(o.x-wx),hit=o.k==="puddle"?(dx<o.w/2-2&&hy<12):(dx<o.w/2+16&&hy<o.h+o.hop-4);
+      if(hit&&invul<=0){lives--;invul=1.5;shake=.3;vy=380;note(150,.4);if(o.k==="puddle")for(var sp2=0;sp2<8;sp2++)parts.push({x:W*.28,y:gy-10,vx:(Math.random()-.5)*200,vy:-200-Math.random()*150,l:.9,e:"💧",g:600,s:18});updHud();if(lives<=0){lose();return}}}
+    coins.forEach(function(q){if(!q.g&&Math.abs(q.x-wx)<32&&Math.abs(hy+30-q.h)<42){q.g=1;S.st++;note(900+rnd(300),.1,.1);fx(W*.28,gy-q.h-30,"+1");updHud()}});
+    hudT-=dt;if(hudT<=0){hudT=.2;updHud()}
+    if(wx>=dist-170){wx=dist-170;st="door";doorT=.6;updHud()}}
+  else if(st==="door"){doorT-=dt;if(doorT<=0)ask()}
+  else if(st==="open"){openT+=dt;if(wx<dist-20&&openT>.5)wx+=150*dt;if(openT>=1.5)gift()}
+  for(var q=parts.length-1;q>=0;q--){var p=parts[q];p.l-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)parts.splice(q,1)}}
+function puddle(x,w){c.save();c.translate(x,gy+3);ell(0,1,w/2+6,12,0,"rgba(80,60,40,.55)",0);var g=c.createLinearGradient(0,-8,0,10);g.addColorStop(0,"#9fdcff");g.addColorStop(1,"#3a93d8");c.shadowColor="rgba(255,255,255,.85)";c.shadowBlur=10;ell(0,0,w/2,10,0,g,0);c.shadowBlur=0;
+  c.strokeStyle="#2a5f8f";c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,w/2,10,0,0,7);c.stroke();
+  c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=2;c.beginPath();c.moveTo(-w/4,-3);c.quadraticCurveTo(-w/6,-6,-w/10,-3);c.moveTo(w/8,2);c.quadraticCurveTo(w/5,-1,w/3,2);c.stroke();
+  for(var r=0;r<2;r++){var rr=((t*.6+r*.5)%1);c.strokeStyle="rgba(255,255,255,"+(.7*(1-rr))+")";c.lineWidth=1.6;c.beginPath();c.ellipse(w*.1,0,6+rr*20,2.5+rr*5,0,0,7);c.stroke()}
+  ell(-w*.32,-1,4,2,0,"rgba(255,255,255,.7)",0);c.restore()}
+function hogOld(x,ph){var fo=Math.sin(t*14+ph)*4;c.save();c.translate(x,gy);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=10;
+  ell(-10+fo,-3,5,4,0,"#a77b52",2);ell(8-fo,-3,5,4,0,"#a77b52",2);
+  var g=c.createLinearGradient(0,-30,0,-4);g.addColorStop(0,"#8a5a34");g.addColorStop(1,"#5d3a1f");c.fillStyle=g;c.strokeStyle="#3b2616";c.lineWidth=2.6;c.beginPath();c.ellipse(2,-14,19,13,0,Math.PI,0);c.lineTo(21,-5);c.lineTo(-17,-5);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+  c.strokeStyle="#2c1a0e";c.lineWidth=1.6;for(var i=0;i<11;i++){var an=Math.PI+i*(Math.PI/10),sx=2+Math.cos(an)*19,sy=-14+Math.sin(an)*13;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(an)*6+3,sy+Math.sin(an)*6-1);c.stroke()}
+  ell(-19,-9,9,6.5,.15,"#e8c9a0",2.2);ell(-27,-8,2.6,2.2,0,"#1b1109",0);ell(-20,-12,2.2,2.2,0,"#1b1109",0);ell(-19.5,-12.6,.8,.8,0,"#fff",0);c.restore()}
+function turtleOld(x,ph){var fo=Math.sin(t*5+ph)*3;c.save();c.translate(x,gy);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=10;
+  ell(-14+fo,-4,5,4,0,"#9bc86a",2);ell(10-fo,-4,5,4,0,"#9bc86a",2);ell(-22,-14,8,6,0,"#a8d377",2.2);
+  var g=c.createRadialGradient(-2,-22,3,0,-14,24);g.addColorStop(0,"#7bc95a");g.addColorStop(1,"#2f7d3a");c.fillStyle=g;c.strokeStyle="#2a4a1f";c.lineWidth=2.6;c.beginPath();c.ellipse(0,-9,22,18,0,Math.PI,0);c.lineTo(22,-5);c.lineTo(-22,-5);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+  c.strokeStyle="rgba(30,70,30,.7)";c.lineWidth=1.6;c.beginPath();c.moveTo(-8,-25);c.lineTo(-10,-8);c.moveTo(8,-25);c.lineTo(10,-8);c.moveTo(-14,-17);c.lineTo(14,-17);c.stroke();ell(-25,-15,1.8,1.8,0,"#111",0);c.restore()}
+function frogOld(x,ph,hop){c.save();c.translate(x,gy-hop);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=10;var g=c.createRadialGradient(-2,-16,3,0,-10,18);g.addColorStop(0,"#9be15d");g.addColorStop(1,"#3a9d3f");
+  ell(10,-5,10,5,.2,"#4cb04a",2.2);ell(-10,-5,6,4,0,"#4cb04a",2.2);ell(0,-11,16,10,0,g,2.4);c.shadowBlur=0;ell(0,-6,11,5,0,"#e8f7c0",0);
+  ell(-8,-21,5,5,0,"#8ee05b",2.2);ell(4,-21,5,5,0,"#8ee05b",2.2);ell(-9,-21,2.6,2.8,0,"#111",0);ell(3,-21,2.6,2.8,0,"#111",0);ell(-9.6,-22,.9,.9,0,"#fff",0);ell(2.4,-22,.9,.9,0,"#fff",0);
+  c.strokeStyle="#2a5f2c";c.lineWidth=1.8;c.beginPath();c.arc(-8,-12,6,.2,Math.PI-.2);c.stroke();ell(2,-14,2,1.2,0,"rgba(255,255,255,.6)",0);c.restore()}
+function drawOb(o,sx){if(o.k==="puddle")puddle(sx,o.w);else if(o.k==="hog")hog(sx,o.ph);else if(o.k==="turtle")turtle(sx,o.ph);else if(o.k==="frog")frog(sx,o.ph,o.hop||0);else drawObs2(MAPE[o.k],sx)}
+function fgrassOld(){var P=PAL[(L-1)%4],b0=Math.floor(wx*1.3/14);c.fillStyle=P.gr[1];for(var i=-1;i<W/14+2;i++){var bi=b0+i,bx=i*14-((wx*1.3)%14),bh=10+hs(bi+3)*16,sw=Math.sin(t*2.5+bi)*3;c.beginPath();c.moveTo(bx,H+2);c.lineTo(bx+4+sw,H-bh);c.lineTo(bx+9,H+2);c.fill()}}
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function lp(a,b,k){return a+(b-a)*k}
+function leg(x1,y1,x2,y2,x3,y3,w,col,ol){c.lineCap="round";c.lineJoin="round";c.strokeStyle=ol;c.lineWidth=w+4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x3,y3);c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function heroOld4(){var x=W*.28;var ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var run=st==="run"&&hy===0,air=hy>0,FF=.62,u=(wx*.0105)%1,a=0,hp=.15,fp=.1,pitch=0,up=0,sq=0,OL="#4a2f1b";
+  if(air){a=Math.max(0,Math.min(1,.5-vy/1500));hp=1-sm(a*1.2);fp=1;pitch=-.32+.6*a}
+  else if(run){if(u<FF){a=u/FF;up=Math.sin(Math.PI*a)*20;hp=1-sm(a*1.15);fp=1;pitch=-.3+.55*a}else{var gg=(u-FF)/(1-FF);hp=sm(gg);fp=1-Math.sin(Math.PI*gg)*.75;pitch=.25-.55*gg;sq=Math.sin(Math.PI*gg)*3}}
+  else{pitch=Math.sin(t*1.6)*.015}
+  var eA=air?-.9:(run?-.55-Math.sin(u*6.283)*.12:-.08+Math.sin(t*1.3)*.04),blink=(t%3.6)>3.45;
+  c.save();c.globalAlpha=ha;c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,gy+4,Math.max(12,36-(hy+up)*.22),7,0,0,7);c.fill();
+  c.translate(x,gy-hy-up+sq);c.scale(.92,.92);c.translate(0,-30);c.rotate(pitch);c.translate(0,30);
+  var fur=c.createLinearGradient(0,-52,0,-12);fur.addColorStop(0,"#dcae7c");fur.addColorStop(1,"#bc8856");
+  var hipx=-16,hipy=-27,kx=lp(4,-31,hp),ky=lp(-17,-20,hp),fx=lp(-6,-47,hp),fy=lp(-5,-9,hp)-((up>0||air)?hp*8:0);
+  var shx=22,shy=-27,ex=lp(24,34,fp),ey=lp(-14,-22,fp),px=lp(20,46,fp),py=lp(-6,-14,fp)-(air?4:0);
+  c.fillStyle="#ff4d5e";c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.moveTo(24,-42);c.quadraticCurveTo(0,-46+Math.sin(t*11)*5,-24,-38+Math.sin(t*11+1)*8);c.lineTo(-20,-30+Math.sin(t*11+1)*8);c.quadraticCurveTo(2,-36,26,-35);c.closePath();c.fill();c.stroke();
+  leg(hipx-5,hipy,kx-5,ky,fx-5,fy,10,"#a9774a",OL);ell(fx-1,fy,8,4,0,"#a9774a",2);
+  leg(shx-5,shy,ex-5,ey,px-5,py,7,"#a9774a",OL);
+  ell(-35,-36,9,8,0,"#fff",2);ell(-37,-38,4,3.5,0,"rgba(235,235,235,.9)",0);
+  ell(0,-30,31,18,-.05,fur,2.2);ell(14,-23,14,9,0,"#fff1dc",0);ell(-13,-28,17,16,0,"#cd9763",2.2);
+  c.strokeStyle="rgba(110,70,35,.4)";c.lineWidth=1.3;for(var i=0;i<4;i++){c.beginPath();c.moveTo(-22+i*5,-38+i);c.quadraticCurveTo(-20+i*5,-31,-24+i*5,-24);c.stroke()}
+  leg(hipx,hipy,kx,ky,fx,fy,12,"#cd9763",OL);ell(fx+2,fy,9,4.5,0,"#d4a370",2);
+  leg(shx,shy,ex,ey,px,py,8,"#d4a370",OL);ell(px+3,py,5,3.5,0,"#e6c39a",2);
+  ell(24,-40,13,11,.4,fur,0);
+  c.save();c.translate(29,-55);c.rotate(eA);ell(0,-24,7,25,0,"#c9996a",2.2);ell(0,-23,3.4,19,0,"#ffb7c5",0);ell(0,-46,5,4,0,"#6b4a30",0);c.restore();
+  c.save();c.translate(36,-56);c.rotate(eA+.28);ell(0,-24,7,25,0,"#dcae7c",2.2);ell(0,-23,3.4,19,0,"#ffc7d2",0);ell(0,-46,5,4,0,"#7b5a3c",0);c.restore();
+  ell(34,-47,15,12.5,.1,fur,2.2);ell(46,-43,8,6.5,.15,"#f6e6d0",2);
+  if(blink){c.strokeStyle=OL;c.lineWidth=2;c.beginPath();c.moveTo(35,-51);c.lineTo(42,-51);c.stroke()}else{ell(39,-51,4,4.6,0,"#1b1108",0);ell(40.4,-52.6,1.6,1.6,0,"#fff",0)}
+  ell(53,-45,2.8,2.2,0,"#ff7f9c",0);ell(38,-42,4,2.5,0,"rgba(255,130,150,.5)",0);
+  c.strokeStyle=OL;c.lineWidth=1.5;c.beginPath();c.moveTo(52,-42);c.quadraticCurveTo(49,-39,45,-40);c.stroke();
+  c.strokeStyle="rgba(60,40,25,.65)";c.lineWidth=1.1;c.beginPath();c.moveTo(48,-44);c.lineTo(62,-48);c.moveTo(48,-42);c.lineTo(62,-41);c.stroke();
+  c.fillStyle="#ff4d5e";c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.roundRect(20,-43,19,9,4);c.fill();c.stroke();
+  c.restore()}
+function bird(){if(st==="menu")return;var bx=W*.28+90+Math.sin(t*1.1)*20,by=gy-165+Math.sin(t*2)*16-hy*.25+Math.sin(t*.6)*10,fl=Math.sin(t*14),tilt=Math.sin(t*2)*.1;
+  c.save();c.translate(bx,by);c.rotate(tilt-.05);c.scale(1.2,1.2);
+  [["#e63946",-.35],["#ffb703",-.1],["#2a9df4",.15]].forEach(function(a,i){c.save();c.translate(-12,2);c.rotate(a[1]+Math.sin(t*5+i)*.08);ell(-16,0,17,4,0,a[0],1.8);c.restore()});
+  c.save();c.translate(-1,-3);c.rotate(.5-fl*.7);ell(-2,-13,6,15,.15,"#1f7fd1",1.8);c.restore();
+  var g=c.createLinearGradient(0,-12,0,12);g.addColorStop(0,"#2fb6ff");g.addColorStop(.55,"#31d0b8");g.addColorStop(1,"#ffb347");ell(0,0,17,11,-.08,g,2);ell(5,5,11,6,0,"#ffe6a3",0);
+  c.save();c.translate(-2,-4);c.rotate(-.35+fl*.8);[["#1f7fd1",15],["#35a7ff",13],["#6fd8ff",11]].forEach(function(a,i){c.save();c.rotate(-.35+i*.35);ell(-3,-a[1]+2,5.5,a[1],0,a[0],1.6);c.restore()});c.restore();
+  ell(14,-8,9,8.5,0,"#2fb6ff",2);ell(18,-4,5,3.6,0,"#ffe6a3",0);
+  [[-.5,"#ffd23f"],[-.1,"#ff7a3d"],[.3,"#ffd23f"]].forEach(function(a){c.save();c.translate(12,-14);c.rotate(a[0]);ell(0,-5,2.2,6,0,a[1],1.2);c.restore()});
+  ell(17,-5,3,2.4,0,"rgba(255,90,100,.7)",0);
+  c.fillStyle="#ff9f1c";c.strokeStyle="#4a2f1b";c.lineWidth=1.6;c.beginPath();c.moveTo(22,-9);c.lineTo(31,-6);c.lineTo(22,-4);c.closePath();c.fill();c.stroke();
+  ell(16,-10,2.4,2.6,0,"#15110d",0);ell(16.8,-11,.9,.9,0,"#fff",0);c.restore()}
+var bus=null;
+function AC(){if(!S.snd)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();if(!bus){bus=ac.createGain();bus.gain.value=.6;var dl=ac.createDelay(1),fb=ac.createGain(),lf=ac.createBiquadFilter();dl.delayTime.value=.27;fb.gain.value=.38;lf.type="lowpass";lf.frequency.value=2400;bus.connect(ac.destination);bus.connect(dl);dl.connect(lf);lf.connect(fb);fb.connect(dl);lf.connect(ac.destination)}return ac}catch(e){return null}}
+function bell(f,d,v,at){var a=AC();if(!a)return;var tt=(at||0)+a.currentTime;[[1,1],[2,.28],[3,.1]].forEach(function(h){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=f*h[0];g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime((v||.1)*h[1],tt+.015);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(bus);o.start(tt);o.stop(tt+d+.05)})}
+function pad(f,d,v,at){var a=AC();if(!a)return;var tt=(at||0)+a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(v,tt+.25);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(bus);o.start(tt);o.stop(tt+d+.05)}
+var TUNES=[[523,587,659,784,659,784,880,1047],[659,784,880,784,659,587,523,659,784],[784,880,1047,880,784,659,784,1047],[523,659,784,1047,880,784,880,1047,1319]];
+function doorTune(){if(!S.snd)return;var tn=TUNES[(L-1)%4],i,sp=.24;for(i=0;i<tn.length;i++){bell(tn[i],i===tn.length-1?2.4:1.1,.12,i*sp);if(i%2===0)bell(tn[i]*.5,1.4,.05,i*sp)}pad(131,tn.length*sp+1.5,.05,0);pad(196,tn.length*sp+1.5,.035,0)}
+function fanfare(){if(!S.snd)return;[523,659,784,1047].forEach(function(f,i){bell(f,1.2,.1,i*.14)});bell(1319,2,.1,.6)}
+var PRG=[[523,659,784,659],[440,523,659,523],[349,440,523,440],[392,494,587,494]],mb=0;
+function musStepOld(){if(!S.snd||S.mus===0||document.hidden||paused)return;if(st!=="run"&&st!=="door")return;var bar=Math.floor(mb/4)%4,n=PRG[bar][mb%4];if(mb%4===0)pad(PRG[bar][0]/4,2.2,.035,0);bell(n,.9,.045,0);if(L>=5&&mb%2===1)bell(n*2,.5,.02,.1);mb++}
+function musLoopOld(){musStep();setTimeout(musLoop,60000/(78+Math.min(L,16)*3)/2)}
+var PF=[
+{sk:["#7ec8ee","#c9ecd0","#f6f3c6"],fog:"#cfe8d4",c1:"#2e7d3a",c2:"#7fcf5a",tk:"#6b4426",gr:["#7fd05a","#4ea63a"],so:["#7b5230","#5b3a20"],fl:["#ff6b8b","#ffd23f","#ffffff"],ray:"255,246,190"},
+{sk:["#8aa9d6","#f6c58e","#ffe3a6"],fog:"#f0d6b0",c1:"#b4531f",c2:"#f0a43a",tk:"#6a3f22",gr:["#c8b24e","#a08a32"],so:["#7a4b2a","#5c3720"],fl:["#ff6b6b","#ffd23f","#ff9f1c"],ray:"255,225,150"},
+{sk:["#a9c8f0","#f3d6ee","#fff1f7"],fog:"#f0dff0",c1:"#3c9a5a",c2:"#ff9ec8",tk:"#6b4a3a",gr:["#86d66a","#52ad48"],so:["#775036","#58391f"],fl:["#ffffff","#ff9ec8","#c77dff"],ray:"255,235,245"},
+{sk:["#0a0f2e","#232a6b","#4b4aa3"],fog:"#38418f",c1:"#1c2a5e",c2:"#3d5fb0",tk:"#2b2a52",gr:["#3f58a8","#2d4285"],so:["#2b2750","#1f1b3d"],fl:["#9ad1ff","#ffffff","#ffd6ff"],ray:"150,180,255"}];
+function mx(a,b,k){var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return"rgb("+Math.round(lp(x>>16,y>>16,k))+","+Math.round(lp((x>>8)&255,(y>>8)&255,k))+","+Math.round(lp(x&255,y&255,k))+")"}
+function layer(par,gap,fn){var i0=Math.floor(wx*par/gap);for(var i=i0-1;i<i0+W/gap+3;i++)fn(i*gap-wx*par+hs(i*3.7)*gap*.7,i)}
+function ftree(x,s,P,pine,fk,seed){var b=gy+2,h=(pine?120:96)*s,c1=mx(P.c1,P.fog,fk),c2=mx(P.c2,P.fog,fk),tk=mx(P.tk,P.fog,fk),flat=fk>.5,g,i,tw=(pine?7:10)*s;
+  if(flat)c.fillStyle=tk;else{g=c.createLinearGradient(x-tw,0,x+tw,0);g.addColorStop(0,mx(P.tk,"#ffffff",.2));g.addColorStop(1,tk);c.fillStyle=g}
+  c.beginPath();c.moveTo(x-tw,b);c.quadraticCurveTo(x-tw*.5,b-h*.4,x-tw*.35,b-h*.75);c.lineTo(x+tw*.35,b-h*.75);c.quadraticCurveTo(x+tw*.5,b-h*.4,x+tw,b);c.fill();
+  if(pine){for(i=0;i<5;i++){var wy=b-h*.22-i*h*.17,ww=(40-i*7)*s;if(flat)c.fillStyle=c1;else{g=c.createLinearGradient(x-ww,0,x+ww,0);g.addColorStop(0,c2);g.addColorStop(.55,c1);g.addColorStop(1,mx(P.c1,"#000000",.25));c.fillStyle=g}
+    c.beginPath();c.moveTo(x,wy-h*.2);c.quadraticCurveTo(x+ww*.5,wy-h*.08,x+ww,wy);c.lineTo(x-ww,wy);c.quadraticCurveTo(x-ww*.5,wy-h*.08,x,wy-h*.2);c.fill()}return}
+  [[0,-1.05,34],[-26,-.86,28],[26,-.86,28],[-14,-1.25,26],[16,-1.22,26],[0,-.78,26]].forEach(function(a,j){var cx=x+a[0]*s+Math.sin(t*.8+seed+j)*1.2,cy=b+a[1]*h,r=a[2]*s;
+    if(flat)c.fillStyle=c1;else{var rg=c.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);rg.addColorStop(0,c2);rg.addColorStop(1,c1);c.fillStyle=rg}c.beginPath();c.arc(cx,cy,r,0,7);c.fill()})}
+function fern(x,s,P){c.lineCap="round";for(var i=-3;i<=3;i++){var a=i*.38,ex=x+Math.sin(a)*34*s,ey=gy-Math.cos(a)*30*s+Math.sin(t*1.5+i)*2;c.strokeStyle=mx(P.c1,"#000000",.1);c.lineWidth=3.4;c.beginPath();c.moveTo(x,gy+2);c.quadraticCurveTo(x+Math.sin(a)*14*s,gy-24*s,ex,ey);c.stroke();c.strokeStyle=mx(P.c2,"#ffffff",.1);c.lineWidth=1.6;c.stroke()}}
+function mush(x,s){c.fillStyle="#f6ecd6";c.strokeStyle="#4a2f1b";c.lineWidth=1.6;c.beginPath();c.roundRect(x-3*s,gy-12*s,6*s,13*s,2);c.fill();c.stroke();c.fillStyle="#e63946";c.beginPath();c.ellipse(x,gy-12*s,12*s,9*s,0,Math.PI,0);c.closePath();c.fill();c.stroke();c.fillStyle="#fff";[[-5,-16],[3,-18],[7,-14]].forEach(function(a){c.beginPath();c.arc(x+a[0]*s,gy+a[1]*s,1.8*s,0,7);c.fill()})}
+function scene(){var k=(L-1)%4,P=PF[k],g,i,sx=W*.78,sy=H*.1;
+  g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,P.sk[0]);g.addColorStop(.55,P.sk[1]);g.addColorStop(1,P.sk[2]);c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+  if(k===3)for(i=0;i<24;i++){c.fillStyle="rgba(255,255,255,"+(.35+.45*Math.sin(t*2+i))+")";c.beginPath();c.arc((i*53)%W,(i*37)%(gy*.5),1.2+(i%3)*.5,0,7);c.fill()}
+  g=c.createRadialGradient(sx,sy,4,sx,sy,120);g.addColorStop(0,k===3?"rgba(210,225,255,.85)":"rgba(255,244,190,.9)");g.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(sx-130,sy-130,260,260);
+  c.fillStyle=k===3?"#fffbe6":"#fff8d0";c.beginPath();c.arc(sx,sy,k===3?22:26,0,7);c.fill();
+  if(k<3)for(i=0;i<3;i++){var bx=(((i*170-t*28)%(W+120))+W+120)%(W+120)-60,by=H*(.14+i*.04)+Math.sin(t+i)*6,fl=Math.sin(t*9+i)*5;c.strokeStyle="#2a3550";c.lineWidth=1.8;c.beginPath();c.moveTo(bx-8,by-fl);c.quadraticCurveTo(bx-3,by-4,bx,by);c.quadraticCurveTo(bx+3,by-4,bx+8,by-fl);c.stroke()}
+  layer(.06,46,function(x,i){ftree(x,.45+hs(i)*.2,P,hs(i+4)<.5,.82,i)});
+  layer(.12,64,function(x,i){ftree(x,.62+hs(i+9)*.25,P,hs(i+2)<.45,.62,i+5)});
+  g=c.createLinearGradient(0,gy-170,0,gy);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,k===3?"rgba(110,120,220,.3)":"rgba(255,255,255,.4)");c.fillStyle=g;c.fillRect(0,gy-170,W,170);
+  layer(.25,96,function(x,i){ftree(x,.8+hs(i+1)*.3,P,hs(i+6)<.4,.38,i)});
+  for(i=0;i<4;i++){var x0=i*W*.3+Math.sin(t*.25+i)*18;c.fillStyle="rgba("+P.ray+","+(.07+.03*Math.sin(t*.7+i))+")";c.beginPath();c.moveTo(x0,0);c.lineTo(x0+46,0);c.lineTo(x0+190,gy);c.lineTo(x0+110,gy);c.fill()}
+  layer(.42,130,function(x,i){ftree(x,1+hs(i+3)*.35,P,hs(i+8)<.35,.16,i+2)});
+  g=c.createLinearGradient(0,gy,0,H);g.addColorStop(0,P.gr[0]);g.addColorStop(.12,P.gr[1]);g.addColorStop(.14,P.so[0]);g.addColorStop(1,P.so[1]);c.fillStyle=g;c.fillRect(-10,gy,W+20,H-gy+10);
+  var b0=Math.floor(wx/10);c.fillStyle=P.gr[0];for(i=-1;i<W/10+2;i++){var bi=b0+i,bx2=i*10-(wx%10),bh=6+hs(bi)*10,sw=Math.sin(t*3+bi)*2;c.beginPath();c.moveTo(bx2,gy+3);c.lineTo(bx2+3+sw,gy-bh);c.lineTo(bx2+6,gy+3);c.fill()}
+  layer(.9,150,function(x){ell(x,gy+16,38,6,0,"rgba(255,248,190,.16)",0)});
+  layer(1,70,function(x,i){ell(x,gy+22+hs(i+4)*Math.max(10,H-gy-40),5+hs(i+2)*5,3+hs(i+1)*3,0,"rgba(255,255,255,.14)",0)});
+  layer(1,95,function(x,i){var r=hs(i+31),s2=.9+hs(i)*.5;if(r<.22)fern(x,s2,P);else if(r<.36)mush(x,s2);else if(r<.62){for(var f=0;f<3;f++)flower(x+f*9,P,i*7+f)}else if(r<.76){var rg=c.createRadialGradient(x-5,gy-14,2,x,gy-8,20*s2);rg.addColorStop(0,mx(P.c2,"#ffffff",.1));rg.addColorStop(1,P.c1);c.fillStyle=rg;c.beginPath();c.arc(x,gy-4,16*s2,Math.PI,0);c.arc(x+16*s2,gy-3,12*s2,Math.PI,0);c.fill()}});
+  c.fillStyle=mx(P.c1,"#000000",.3);layer(.5,70,function(x,i){c.beginPath();c.arc(x,-16+hs(i)*10,34+hs(i+3)*18,0,7);c.fill()})}
+function fgrass(){var P=PF[(L-1)%4],b0=Math.floor(wx*1.3/14);c.fillStyle=P.gr[1];for(var i=-1;i<W/14+2;i++){var bi=b0+i,bx=i*14-((wx*1.3)%14),bh=10+hs(bi+3)*16,sw=Math.sin(t*2.5+bi)*3;c.beginPath();c.moveTo(bx,H+2);c.lineTo(bx+4+sw,H-bh);c.lineTo(bx+9,H+2);c.fill()}}
+var NA=[["puddle","rock","log","bush"],["stump","rock","puddle","log"],["bush","stump","puddle","rock"],["rock","log","puddle","stump"]],AN=[["hog","frog"],["hog","turtle"],["frog","turtle"],["turtle","frog"]];
+function gen(){obs=[];coins=[];var k=(L-1)%4,x=520,gr=Math.max(70,260-L*12),last="",aP=L<2?0:Math.min(.6,.2+.05*(L-2)),pw=Math.min(24,(L-1)*3);
+  while(x<dist-420){var kd,tr=0;do{kd=Math.random()<aP?AN[k][rnd(2)]:NA[k][rnd(4)]}while(kd===last&&tr++<10);last=kd;
+    var d=OD[kd],w=kd==="puddle"?d[0]+pw:d[0],sc=1+Math.min(.5,(L-2)*.04),o={k:kd,x:x,w:w,h:d[1],vx:kd==="hog"?-70*sc:kd==="turtle"?-28*sc:kd==="frog"?-45*sc:0,ph:Math.random()*6,hop:0},right=x+w/2;obs.push(o);
+    for(var i=0;i<3;i++)coins.push({x:x-44+i*44,h:[62,100,62][i],g:0});
+    if(L>=4&&!ANI[kd]&&kd!=="puddle"&&w<=48&&Math.random()<Math.min(.45,.1+.04*L)){var k2=["rock","stump","bush","log"][rnd(4)],d2=OD[k2];if(w+d2[0]<=100){var o2={k:k2,x:x+(w+d2[0])/2+4,w:d2[0],h:d2[1],vx:0,ph:0,hop:0};obs.push(o2);right=o2.x+d2[0]/2}}
+    x=right+30+(v*.95+80)*(1-Math.min(.18,(L-1)*.02))+(ANI[kd]?60:0)+rnd(gr)}}
+function updateOld3(dt){
+  if(paused)return;
+  t+=dt;invul=Math.max(0,invul-dt);shake=Math.max(0,shake-dt);hintT=Math.max(0,hintT-dt);introT=Math.max(0,introT-dt);
+  if(st==="run"||st==="door"||st==="ask"||st==="open"){vy-=1900*dt;hy+=vy*dt;if(hy<=0){hy=0;vy=0;jumps=0}}
+  if(st==="run"){wx+=v*dt;
+    for(var i=0;i<obs.length;i++){var o=obs[i];if(o.vx&&Math.abs(o.x-wx)<800)o.x+=o.vx*dt;if(o.k==="frog")o.hop=Math.abs(Math.sin(t*3+o.ph))*26;
+      var dx=Math.abs(o.x-wx),hit=o.k==="puddle"?(dx<o.w/2-2&&hy<12):(dx<o.w/2+16&&hy<o.h+o.hop-4);
+      if(hit&&invul<=0){o.bad=1;combo=0;lives--;invul=1.5;shake=.3;vy=380;sfxHurt();if(o.k==="puddle")sfxSplash();if(o.k==="puddle")for(var sp2=0;sp2<8;sp2++)parts.push({x:W*.28,y:gy-10,vx:(Math.random()-.5)*200,vy:-200-Math.random()*150,l:.9,e:"💧",g:600,s:18});updHud();if(lives<=0){lose();return}}
+      if(!o.p&&wx>o.x+o.w/2+24){o.p=1;if(!o.bad){combo=Math.min(combo+1,5);bell(SC[combo],.8,.04,0)}}}
+    coins.forEach(function(q){if(!q.g&&Math.abs(q.x-wx)<32&&Math.abs(hy+30-q.h)<42){q.g=1;S.st++;note(900+rnd(300),.1,.1);fx(W*.28,gy-q.h-30,"+1");updHud()}});
+    hudT-=dt;if(hudT<=0){hudT=.2;updHud()}
+    if(wx>=dist-170){wx=dist-170;st="door";doorT=.6;updHud()}}
+  else if(st==="door"){doorT-=dt;if(doorT<=0)ask()}
+  else if(st==="open"){openT+=dt;if(wx<dist-20&&openT>.5)wx+=150*dt;if(openT>=1.5)gift()}
+  for(var q=parts.length-1;q>=0;q--){var p=parts[q];p.l-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)parts.splice(q,1)}}
+function hog(x,ph){var k;c.save();c.translate(x,gy);c.scale(1.05,1.05);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=10;
+  [[-12,1],[-4,-1],[8,1],[15,-1]].forEach(function(a,i){var sw=Math.sin(t*14+ph+i*1.6)*3;ell(a[0]+sw,-3+Math.abs(sw)*.3,4.2,3.6,0,"#e6b9a0",1.8)});
+  var g=c.createLinearGradient(0,-34,0,-4);g.addColorStop(0,"#6a4426");g.addColorStop(1,"#3f2714");c.fillStyle=g;c.strokeStyle="#2a190c";c.lineWidth=2.4;c.beginPath();c.moveTo(-20,-6);c.bezierCurveTo(-18,-30,8,-38,22,-22);c.bezierCurveTo(26,-14,24,-8,20,-5);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+  for(k=0;k<26;k++){var an=Math.PI*(1.02+k/26*.98),r=20-(k%3)*2.5,sx=2+Math.cos(an)*r*1.05,sy=-8+Math.sin(an)*r*1.2,L2=8+(k%2)*3;c.strokeStyle=k%2?"#2a190c":"#a07a4a";c.lineWidth=1.8;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(an)*L2+1.5,sy+Math.sin(an)*L2);c.stroke()}
+  c.fillStyle="#e8c9a0";c.strokeStyle="#2a190c";c.lineWidth=2;c.beginPath();c.moveTo(-17,-20);c.bezierCurveTo(-26,-18,-34,-10,-35,-7);c.bezierCurveTo(-30,-3,-22,-3,-17,-5);c.closePath();c.fill();c.stroke();
+  ell(-35,-7,2.4,2.2,0,"#1b1109",0);ell(-22,-13,2.6,2.8,0,"#1b1109",0);ell(-21.3,-14,.9,.9,0,"#fff",0);ell(-15,-19,4,3,.3,"#e9a090",1.5);c.restore()}
+function turtle(x,ph){var sw=Math.sin(t*5+ph)*3;c.save();c.translate(x,gy);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=10;
+  ell(-14+sw,-4,5.5,4.5,0,"#9db86a",2);ell(12-sw,-4,5.5,4.5,0,"#9db86a",2);
+  c.fillStyle="#b4cc7e";c.strokeStyle="#2a3d1c";c.lineWidth=2.2;c.beginPath();c.moveTo(-18,-16);c.bezierCurveTo(-26,-18,-32,-22,-33,-16);c.bezierCurveTo(-34,-10,-28,-8,-19,-9);c.closePath();c.fill();c.stroke();
+  ell(-29,-17,1.9,1.9,0,"#111",0);ell(-28.5,-17.6,.6,.6,0,"#fff",0);
+  var g=c.createRadialGradient(-4,-26,3,0,-14,26);g.addColorStop(0,"#9a7a3a");g.addColorStop(1,"#4a3a1a");c.fillStyle=g;c.beginPath();c.moveTo(-23,-6);c.bezierCurveTo(-24,-34,22,-38,25,-6);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+  c.strokeStyle="rgba(40,30,10,.7)";c.lineWidth=1.6;c.beginPath();c.moveTo(-13,-8);c.lineTo(-9,-22);c.lineTo(0,-28);c.lineTo(10,-22);c.lineTo(14,-8);c.moveTo(-9,-22);c.lineTo(10,-22);c.moveTo(0,-28);c.lineTo(0,-35);c.stroke();
+  ell(-8,-27,5,2,-.4,"rgba(255,255,255,.28)",0);c.fillStyle="#6b5428";c.fillRect(-23,-7,48,3);c.restore()}
+function frog(x,ph,hop){var ex=hop>6;c.save();c.translate(x,gy-hop);c.rotate(ex?.18:0);c.shadowColor="rgba(255,255,255,.9)";c.shadowBlur=10;
+  var g=c.createRadialGradient(-3,-17,3,0,-10,20);g.addColorStop(0,"#b7ee6b");g.addColorStop(1,"#3a9d3f");
+  c.lineCap="round";c.lineJoin="round";c.strokeStyle="#2a5f2c";c.lineWidth=9;c.beginPath();c.moveTo(8,-8);if(ex){c.lineTo(20,-12);c.lineTo(32,-3)}else{c.lineTo(15,-14);c.lineTo(10,-2)}c.stroke();c.strokeStyle="#4cb04a";c.lineWidth=5.5;c.stroke();
+  c.strokeStyle="#2a5f2c";c.lineWidth=6;c.beginPath();c.moveTo(-8,-6);c.lineTo(ex?-18:-12,ex?-10:-1);c.stroke();c.strokeStyle="#4cb04a";c.lineWidth=3.2;c.stroke();
+  c.fillStyle=g;c.strokeStyle="#2a5f2c";c.lineWidth=2.4;c.beginPath();c.moveTo(-18,-8);c.bezierCurveTo(-22,-26,2,-30,16,-18);c.bezierCurveTo(20,-12,16,-6,6,-6);c.closePath();c.fill();c.shadowBlur=0;c.stroke();
+  ell(-4,-9,11,4,.1,"#f1f7b8",0);
+  ell(-12,-26,5.5,5.5,0,"#9be15d",2);ell(-2,-27,5.5,5.5,0,"#9be15d",2);ell(-12,-26,3.6,3.6,0,"#f2c230",0);ell(-2,-27,3.6,3.6,0,"#f2c230",0);ell(-12.5,-26,1.6,2.6,0,"#111",0);ell(-2.5,-27,1.6,2.6,0,"#111",0);ell(-13,-27.2,.8,.8,0,"#fff",0);
+  c.strokeStyle="#2a5f2c";c.lineWidth=1.8;c.beginPath();c.moveTo(-20,-14);c.quadraticCurveTo(-12,-9,-3,-15);c.stroke();ell(6,-20,2,1.4,0,"rgba(255,255,255,.55)",0);ell(8,-14,1.5,1.5,0,"#2a8a35",0);c.restore()}
+function ear(px,py,ang,col,len){c.save();c.translate(px,py);c.rotate(ang);c.beginPath();c.moveTo(-5,0);c.bezierCurveTo(-9,-len*.4,-6,-len*.85,0,-len);c.bezierCurveTo(6,-len*.85,9,-len*.4,5,0);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle="#4a2f1b";c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(-2.6,-4);c.bezierCurveTo(-5,-len*.4,-3,-len*.8,0,-len*.9);c.bezierCurveTo(3,-len*.8,5,-len*.4,2.6,-4);c.closePath();c.fillStyle="#ffb7c5";c.fill();c.restore()}
+function heroOld5(){var x=W*.28;var ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var run=st==="run"&&hy===0,air=hy>0,FF=.62,u=(wx*.0105)%1,a=0,hp=.15,fp=.1,pitch=0,up=0,sq=0,OL="#4a2f1b";
+  if(air){a=Math.max(0,Math.min(1,.5-vy/1500));hp=1-sm(a*1.2);fp=1;pitch=-.32+.6*a}
+  else if(run){if(u<FF){a=u/FF;up=Math.sin(Math.PI*a)*20;hp=1-sm(a*1.15);fp=1;pitch=-.3+.55*a}else{var gg=(u-FF)/(1-FF);hp=sm(gg);fp=1-Math.sin(Math.PI*gg)*.75;pitch=.25-.55*gg;sq=Math.sin(Math.PI*gg)*3}}
+  else{pitch=Math.sin(t*1.6)*.015}
+  var eA=air?-.9:(run?-.55-Math.sin(u*6.283)*.12:-.08+Math.sin(t*1.3)*.04),blink=(t%3.6)>3.45;
+  c.save();c.globalAlpha=ha;c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,gy+4,Math.max(12,36-(hy+up)*.22),7,0,0,7);c.fill();
+  c.translate(x,gy-hy-up+sq);c.scale(.95,.95);c.translate(0,-30);c.rotate(pitch);c.translate(0,30);
+  var fur=c.createLinearGradient(0,-60,0,-10);fur.addColorStop(0,"#dcb07f");fur.addColorStop(.6,"#c79763");fur.addColorStop(1,"#a87648");
+  var hipx=-16,hipy=-27,kx=lp(4,-31,hp),ky=lp(-17,-20,hp),fx=lp(-6,-47,hp),fy=lp(-5,-9,hp)-((up>0||air)?hp*8:0);
+  var shx=22,shy=-27,ex=lp(24,34,fp),ey=lp(-14,-22,fp),px=lp(20,46,fp),py=lp(-6,-14,fp)-(air?4:0);
+  c.fillStyle="#ff4d5e";c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.moveTo(24,-42);c.quadraticCurveTo(0,-46+Math.sin(t*11)*5,-24,-38+Math.sin(t*11+1)*8);c.lineTo(-20,-30+Math.sin(t*11+1)*8);c.quadraticCurveTo(2,-36,26,-35);c.closePath();c.fill();c.stroke();
+  leg(hipx-5,hipy,kx-5,ky,fx-5,fy,10,"#a9774a",OL);ell(fx-1,fy,8,4,0,"#a9774a",2);leg(shx-5,shy,ex-5,ey,px-5,py,7,"#a9774a",OL);
+  ell(-42,-36,8,7,0,"#fff",2);ell(-45,-38,5,4,0,"#efefef",0);ell(-40,-33,4,3,0,"#e6e6e6",0);
+  c.beginPath();c.moveTo(-40,-26);c.bezierCurveTo(-42,-47,-26,-58,-8,-54);c.bezierCurveTo(6,-51,16,-48,26,-47);c.bezierCurveTo(34,-42,34,-28,26,-22);c.bezierCurveTo(14,-12,-6,-10,-22,-12);c.bezierCurveTo(-34,-14,-40,-18,-40,-26);c.closePath();c.fillStyle=fur;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  ell(12,-20,14,7,.05,"#f6e8d2",0);
+  c.beginPath();c.moveTo(-34,-22);c.bezierCurveTo(-40,-44,-16,-54,-6,-40);c.bezierCurveTo(-1,-28,-10,-12,-24,-12);c.bezierCurveTo(-31,-13,-34,-17,-34,-22);c.closePath();var hg=c.createLinearGradient(-30,-50,-10,-12);hg.addColorStop(0,"#d8aa78");hg.addColorStop(1,"#b58552");c.fillStyle=hg;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  c.strokeStyle="rgba(100,60,30,.38)";c.lineWidth=1.2;for(var i=0;i<12;i++){var f0=-34+i*5,g0=-47-Math.sin((f0+40)/70*Math.PI)*7;c.beginPath();c.moveTo(f0,g0+3);c.lineTo(f0-3,g0+8);c.stroke()}
+  c.strokeStyle="rgba(255,240,210,.6)";c.lineWidth=2.4;c.beginPath();c.moveTo(-34,-47);c.quadraticCurveTo(-8,-61,24,-50);c.stroke();
+  leg(hipx,hipy,kx,ky,fx,fy,12,"#cd9763",OL);ell(fx+2,fy,9,4.5,0,"#d4a370",2);leg(shx,shy,ex,ey,px,py,8,"#d4a370",OL);ell(px+3,py,5,3.5,0,"#e6c39a",2);
+  ell(24,-42,10,9,0,fur,0);ear(31,-60,eA-.05,"#b98a5c",48);ear(38,-61,eA+.28,"#d4a672",52);
+  c.beginPath();c.moveTo(22,-48);c.bezierCurveTo(22,-62,38,-68,48,-60);c.bezierCurveTo(53,-56,57,-52,59,-47);c.bezierCurveTo(60,-43,56,-40,51,-39);c.bezierCurveTo(42,-36,28,-36,22,-42);c.closePath();c.fillStyle=fur;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  ell(48,-43,10,5.5,.15,"#f4e4cc",0);ell(36,-44,9,6,0,"rgba(240,215,180,.55)",0);
+  if(blink){c.strokeStyle=OL;c.lineWidth=2;c.beginPath();c.moveTo(38,-55);c.quadraticCurveTo(42,-52,46,-55);c.stroke()}else{ell(42,-55,4.6,5,0,"#2a170a",0);ell(42.4,-55.4,3.1,3.5,0,"#7a431d",0);ell(42.6,-55.6,1.9,2.2,0,"#120a04",0);ell(43.8,-57,1.5,1.5,0,"#fff",0)}
+  ell(58,-47,2.8,2.3,.3,"#ff8fa6",1.2);c.strokeStyle=OL;c.lineWidth=1.4;c.beginPath();c.moveTo(57,-44);c.quadraticCurveTo(54,-41,49,-42);c.stroke();
+  c.strokeStyle="rgba(60,40,25,.6)";c.lineWidth=1;c.beginPath();c.moveTo(52,-45);c.lineTo(68,-50);c.moveTo(52,-43);c.lineTo(68,-43);c.moveTo(52,-41);c.lineTo(66,-37);c.stroke();
+  c.fillStyle="#ff4d5e";c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.roundRect(17,-47,18,9,4);c.fill();c.stroke();
+  c.restore()}
+var nbuf=null;
+function sfxJump(n){var a=AC();if(!a)return;var tt=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(n>1?460:300,tt);o.frequency.exponentialRampToValueAtTime(n>1?900:620,tt+.13);g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(.07,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+.16);o.connect(g);g.connect(a.destination);o.start(tt);o.stop(tt+.2)}
+function sfxHurt(){var a=AC();if(!a)return;var tt=a.currentTime,o=a.createOscillator(),g=a.createGain(),o2=a.createOscillator(),g2=a.createGain();o.type="triangle";o.frequency.setValueAtTime(820,tt);o.frequency.exponentialRampToValueAtTime(240,tt+.3);g.gain.setValueAtTime(.12,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.34);o.connect(g);g.connect(a.destination);o.start(tt);o.stop(tt+.36);o2.type="sine";o2.frequency.setValueAtTime(130,tt);o2.frequency.exponentialRampToValueAtTime(50,tt+.2);g2.gain.setValueAtTime(.18,tt);g2.gain.exponentialRampToValueAtTime(.0001,tt+.22);o2.connect(g2);g2.connect(a.destination);o2.start(tt);o2.stop(tt+.25)}
+function sfxSplash(){var a=AC();if(!a)return;if(!nbuf){nbuf=a.createBuffer(1,Math.floor(a.sampleRate*.4),a.sampleRate);var d=nbuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}var sr=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),tt=a.currentTime;sr.buffer=nbuf;f.type="bandpass";f.frequency.value=1600;g.gain.setValueAtTime(.09,tt);g.gain.exponentialRampToValueAtTime(.0001,tt+.35);sr.connect(f);f.connect(g);g.connect(a.destination);sr.start(tt)}
+function sfxLose(){var a=AC();if(!a)return;var tt=a.currentTime,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter(),lf=a.createOscillator(),lg=a.createGain();o.type="sawtooth";o.frequency.setValueAtTime(420,tt);o.frequency.exponentialRampToValueAtTime(110,tt+1.1);f.type="lowpass";f.frequency.value=700;lf.frequency.value=6;lg.gain.value=14;lf.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(.09,tt+.08);g.gain.exponentialRampToValueAtTime(.0001,tt+1.2);o.connect(f);f.connect(g);g.connect(a.destination);o.start(tt);lf.start(tt);o.stop(tt+1.3);lf.stop(tt+1.3)}
+function flute(f,d,v){var a=AC();if(!a)return;var tt=a.currentTime,o=a.createOscillator(),g=a.createGain(),lf=a.createOscillator(),lg=a.createGain();o.type="sine";o.frequency.value=f;lf.frequency.value=5;lg.gain.value=f*.004;lf.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.0001,tt);g.gain.linearRampToValueAtTime(v,tt+.12);g.gain.exponentialRampToValueAtTime(.0001,tt+d);o.connect(g);g.connect(bus);o.start(tt);lf.start(tt);o.stop(tt+d+.05);lf.stop(tt+d+.05)}
+var MEL=[[659,0,784,0,880,784,0,659],[587,0,659,0,784,659,587,0],[523,0,587,659,0,587,523,0],[784,0,880,0,784,659,0,587]],CH=[[131,196],[110,165],[175,262],[196,294]];
+function musStepOld2(){if(!S.snd||S.mus===0||document.hidden||paused)return;if(st!=="run"&&st!=="door")return;var bar=Math.floor(mb/8)%4,i=mb%8,n=MEL[bar][i];if(i===0)CH[bar].forEach(function(f){pad(f,3.6,.02,0)});if(n)flute(n,1,.035);mb++}
+function musLoop(){musStep();setTimeout(musLoop,Math.max(380,520-Math.min(L,16)*8))}
+function levels(){paused=false;st="menu";var mxl=Math.max(S.best,S.lv),d=card("Bosqichni tanlang","🗺️","Oʻynagan bosqichlaringizni qaytadan oʻynashingiz mumkin. Eng yuqori bosqich: "+mxl),g=el("div","lg");
+  for(var i=1;i<=mxl;i++)(function(i){var b=el("button","lb",SPE[(i-1)%6]+" "+i);b.addEventListener("click",function(){startLevel(i)});g.appendChild(b)})(i);
+  d.appendChild(g);addBtn(d,"⏮ 1-bosqichdan boshlash",function(){startLevel(1)});addBtn(d,"Orqaga",menu,"alt")}
+var SPE=["🐰","🦊","🦔","🐻","🐿️","🐱"],SP=[
+{n:"Quyoncha",f:["#dcb07f","#c79763","#a87648"],b:"#f6e8d2",ear:"long",el:50,tail:"puff",mz:1,nose:"#ff8fa6",ec:["#b98a5c","#d4a672"],hc:["#d8aa78","#b58552"],sc:"#ff4d5e"},
+{n:"Tulkicha",f:["#f6a04a","#e2762a","#b8531a"],b:"#fff4e6",ear:"tri",el:28,tail:"fox",mz:1.25,nose:"#2a1a10",ec:["#c8631f","#e2762a"],hc:["#f0883a","#c8631f"],sc:"#2fa8f5"},
+{n:"Tipratikoncha",f:["#b08a60","#8e6b44","#6e5133"],b:"#f0dcc0",ear:"round",el:12,tail:"stub",mz:1.15,nose:"#1b1109",ec:["#8e6b44","#b08a60"],hc:["#a07c52","#7a5a38"],sc:"#ff4d5e",spines:1},
+{n:"Ayiqcha",f:["#a8734a","#8b5a36","#6a4126"],b:"#d9b48a",ear:"round",el:12,tail:"stub",mz:.8,nose:"#1b1109",ec:["#8b5a36","#c08a5e"],hc:["#9a6840","#74482b"],sc:"#ffd23f"},
+{n:"Olmaxon",f:["#c9a07a","#b07c52","#8a5c38"],b:"#f6e8d2",ear:"tuft",el:22,tail:"squirrel",mz:.9,nose:"#2a1a10",ec:["#a8744a","#c99a6a"],hc:["#bf8f62","#9a6a42"],sc:"#ff4d5e"},
+{n:"Mushukcha",f:["#ffd29a","#f0a860","#c97d38"],b:"#fff4e6",ear:"tri",el:24,tail:"cat",mz:.85,nose:"#ff8fa6",ec:["#e0963f","#ffd1d9"],hc:["#f5b878","#d98f4a"],sc:"#7c5cff",stripes:1}];
+function earSOld(sp,px,py,ang,col){if(sp.ear==="long"){ear(px,py,ang,col,sp.el+(col===sp.ec[1]?4:0));return}
+  c.save();c.translate(px,py);c.rotate(ang*.4);
+  if(sp.ear==="round"){ell(0,-6,8,8,0,col,2);ell(0,-5,4,4,0,"#e8b0a0",0)}
+  else{var h=sp.el;c.beginPath();c.moveTo(-8,0);c.lineTo(0,-h);c.lineTo(8,0);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle="#4a2f1b";c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(-4,-1);c.lineTo(0,-h*.7);c.lineTo(4,-1);c.closePath();c.fillStyle="#ffc0cb";c.fill();
+    if(sp.ear==="tuft"){c.beginPath();c.moveTo(0,-h);c.lineTo(-2,-h-9);c.moveTo(0,-h);c.lineTo(3,-h-8);c.stroke()}}
+  c.restore()}
+function tailS(sp){var sw=Math.sin(t*6)*.06;
+  if(sp.tail==="puff"){ell(-42,-36,8,7,0,"#fff",2);ell(-45,-38,5,4,0,"#efefef",0);ell(-40,-33,4,3,0,"#e6e6e6",0)}
+  else if(sp.tail==="fox"){c.save();c.translate(-38,-34);c.rotate(-.35+sw);c.beginPath();c.moveTo(0,-6);c.bezierCurveTo(-18,-22,-44,-12,-52,4);c.bezierCurveTo(-44,10,-20,10,0,6);c.closePath();var tg=c.createLinearGradient(-50,0,0,0);tg.addColorStop(0,"#fff");tg.addColorStop(.28,"#fff");tg.addColorStop(.3,sp.f[1]);tg.addColorStop(1,sp.f[2]);c.fillStyle=tg;c.fill();c.strokeStyle="#4a2f1b";c.lineWidth=2.2;c.stroke();c.restore()}
+  else if(sp.tail==="squirrel"){c.save();c.translate(-36,-38);c.rotate(-.5+sw);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-26,-6,-38,-40,-14,-58);c.bezierCurveTo(-4,-46,-8,-24,6,-14);c.closePath();c.fillStyle=sp.f[1];c.fill();c.strokeStyle="#4a2f1b";c.lineWidth=2.2;c.stroke();c.strokeStyle="rgba(255,235,200,.6)";c.lineWidth=2;c.beginPath();c.moveTo(-6,-6);c.bezierCurveTo(-24,-14,-28,-38,-14,-50);c.stroke();c.restore()}
+  else if(sp.tail==="cat"){c.save();c.translate(-38,-32);c.lineCap="round";c.strokeStyle="#4a2f1b";c.lineWidth=9;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-18,-6,-26,-24+Math.sin(t*5)*4,-20,-44);c.stroke();c.strokeStyle=sp.f[1];c.lineWidth=5.5;c.stroke();c.restore()}
+  else ell(-41,-32,6,5.5,0,sp.f[1],2)}
+function heroOld6(){var x=W*.28;var ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var sp=SP[(L-1)%6],run=st==="run"&&hy===0,air=hy>0,FF=.62,u=(wx*.0105)%1,a=0,hp=.15,fp=.1,pitch=0,up=0,sq=0,OL="#4a2f1b",k;
+  if(air){a=Math.max(0,Math.min(1,.5-vy/1500));hp=1-sm(a*1.2);fp=1;pitch=-.32+.6*a}
+  else if(run){if(u<FF){a=u/FF;up=Math.sin(Math.PI*a)*20;hp=1-sm(a*1.15);fp=1;pitch=-.3+.55*a}else{var gg=(u-FF)/(1-FF);hp=sm(gg);fp=1-Math.sin(Math.PI*gg)*.75;pitch=.25-.55*gg;sq=Math.sin(Math.PI*gg)*3}}
+  else{pitch=Math.sin(t*1.6)*.015}
+  var eA=air?-.9:(run?-.55-Math.sin(u*6.283)*.12:-.08+Math.sin(t*1.3)*.04),blink=(t%3.6)>3.45,nx=50+8*sp.mz,hx=nx+1;
+  c.save();c.globalAlpha=ha;c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,gy+4,Math.max(12,36-(hy+up)*.22),7,0,0,7);c.fill();
+  c.translate(x,gy-hy-up+sq);c.scale(.95,.95);c.translate(0,-30);c.rotate(pitch);c.translate(0,30);
+  var fur=c.createLinearGradient(0,-60,0,-10);fur.addColorStop(0,sp.f[0]);fur.addColorStop(.6,sp.f[1]);fur.addColorStop(1,sp.f[2]);
+  var hipx=-16,hipy=-27,kx=lp(4,-31,hp),ky=lp(-17,-20,hp),fx=lp(-6,-47,hp),fy=lp(-5,-9,hp)-((up>0||air)?hp*8:0);
+  var shx=22,shy=-27,ex=lp(24,34,fp),ey=lp(-14,-22,fp),px=lp(20,46,fp),py=lp(-6,-14,fp)-(air?4:0);
+  c.fillStyle=sp.sc;c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.moveTo(24,-42);c.quadraticCurveTo(0,-46+Math.sin(t*11)*5,-24,-38+Math.sin(t*11+1)*8);c.lineTo(-20,-30+Math.sin(t*11+1)*8);c.quadraticCurveTo(2,-36,26,-35);c.closePath();c.fill();c.stroke();
+  leg(hipx-5,hipy,kx-5,ky,fx-5,fy,10,sp.f[2],OL);ell(fx-1,fy,8,4,0,sp.f[2],2);leg(shx-5,shy,ex-5,ey,px-5,py,7,sp.f[2],OL);
+  tailS(sp);
+  c.beginPath();c.moveTo(-40,-26);c.bezierCurveTo(-42,-47,-26,-58,-8,-54);c.bezierCurveTo(6,-51,16,-48,26,-47);c.bezierCurveTo(34,-42,34,-28,26,-22);c.bezierCurveTo(14,-12,-6,-10,-22,-12);c.bezierCurveTo(-34,-14,-40,-18,-40,-26);c.closePath();c.fillStyle=fur;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  ell(12,-20,14,7,.05,sp.b,0);
+  c.beginPath();c.moveTo(-34,-22);c.bezierCurveTo(-40,-44,-16,-54,-6,-40);c.bezierCurveTo(-1,-28,-10,-12,-24,-12);c.bezierCurveTo(-31,-13,-34,-17,-34,-22);c.closePath();var hg=c.createLinearGradient(-30,-50,-10,-12);hg.addColorStop(0,sp.hc[0]);hg.addColorStop(1,sp.hc[1]);c.fillStyle=hg;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  if(sp.spines){c.lineWidth=1.8;for(k=0;k<22;k++){var xx=-38+k*3.6,yy=-47-Math.sin((xx+40)/70*Math.PI)*8;c.strokeStyle=k%2?"#2a190c":"#c0a070";c.beginPath();c.moveTo(xx,yy+6);c.lineTo(xx-6,yy-5+(k%3));c.stroke()}}
+  if(sp.stripes){c.strokeStyle="rgba(150,80,30,.55)";c.lineWidth=2.4;for(k=0;k<5;k++){c.beginPath();c.moveTo(-26+k*9,-50+Math.abs(k-2)*2);c.quadraticCurveTo(-24+k*9,-42,-28+k*9,-34);c.stroke()}}
+  c.strokeStyle="rgba(100,60,30,.38)";c.lineWidth=1.2;for(k=0;k<12;k++){var f0=-34+k*5,g0=-47-Math.sin((f0+40)/70*Math.PI)*7;c.beginPath();c.moveTo(f0,g0+3);c.lineTo(f0-3,g0+8);c.stroke()}
+  c.strokeStyle="rgba(255,240,210,.6)";c.lineWidth=2.4;c.beginPath();c.moveTo(-34,-47);c.quadraticCurveTo(-8,-61,24,-50);c.stroke();
+  leg(hipx,hipy,kx,ky,fx,fy,12,sp.f[1],OL);ell(fx+2,fy,9,4.5,0,sp.f[0],2);leg(shx,shy,ex,ey,px,py,8,sp.f[1],OL);ell(px+3,py,5,3.5,0,sp.b,2);
+  ell(24,-42,10,9,0,fur,0);earS(sp,31,-60,eA-.05,sp.ec[0]);earS(sp,38,-61,eA+.28,sp.ec[1]);
+  c.beginPath();c.moveTo(22,-48);c.bezierCurveTo(22,-62,38,-68,48,-60);c.bezierCurveTo(53,-56,hx-2,-52,hx,-47);c.bezierCurveTo(hx+1,-43,hx-3,-40,hx-8,-39);c.bezierCurveTo(42,-36,28,-36,22,-42);c.closePath();c.fillStyle=fur;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  ell(nx-10,-43,6+4*sp.mz,5.5,.15,sp.b,0);ell(36,-44,9,6,0,"rgba(240,215,180,.4)",0);
+  if(blink){c.strokeStyle=OL;c.lineWidth=2;c.beginPath();c.moveTo(38,-55);c.quadraticCurveTo(42,-52,46,-55);c.stroke()}else{ell(42,-55,4.6,5,0,"#2a170a",0);ell(42.4,-55.4,3.1,3.5,0,"#7a431d",0);ell(42.6,-55.6,1.9,2.2,0,"#120a04",0);ell(43.8,-57,1.5,1.5,0,"#fff",0)}
+  ell(nx,-47,2.8,2.3,.3,sp.nose,1.2);c.strokeStyle=OL;c.lineWidth=1.4;c.beginPath();c.moveTo(nx-1,-44);c.quadraticCurveTo(nx-4,-41,nx-9,-42);c.stroke();
+  c.strokeStyle="rgba(60,40,25,.6)";c.lineWidth=1;c.beginPath();c.moveTo(nx-6,-45);c.lineTo(nx+10,-50);c.moveTo(nx-6,-43);c.lineTo(nx+10,-43);c.moveTo(nx-6,-41);c.lineTo(nx+8,-37);c.stroke();
+  c.fillStyle=sp.sc;c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.roundRect(17,-47,18,9,4);c.fill();c.stroke();
+  c.restore()}
+function banner(){if(introT<=0||st!=="run")return;var a=Math.max(0,Math.min(1,introT*2,(2.6-introT)*3)),i=(L-1)%6,s1=L+"-bosqich"+(isBoss?" · 🚪 KATTA ESHIK":" · "+THN[(L-1)%4])+"  "+"★".repeat(Math.min(5,Math.ceil(L/3))),s2=SPE[i]+" "+(S.nick[i]||SP[i].n)+" sizga hamroh!";c.save();c.globalAlpha=a;c.font="700 22px Fredoka,sans-serif";[[s1,"#ffd23f",H*.2],[s2,"#ffffff",H*.2+54]].forEach(function(r){var tw=c.measureText(r[0]).width+36;c.fillStyle=r[1];c.strokeStyle="#1f2a44";c.lineWidth=4;c.beginPath();c.roundRect(W/2-tw/2,r[2],tw,46,23);c.fill();c.stroke();c.fillStyle="#1f2a44";c.textAlign="center";c.textBaseline="middle";c.fillText(r[0],W/2,r[2]+24)});c.restore()}
+[{g:"bound",l:18,drop:0,lt:1,hd:"rb",s:.95},{g:"gallop",l:17.5,drop:0,lt:.9,hd:"fx",s:.95,sock:"#3a2418",tip:1},{g:"trot",l:14,drop:8,lt:.8,hd:"hg",s:.82},{g:"trot",l:15,drop:4,lt:1.2,hd:"rd",s:1.02,snout:1},{g:"bound",l:18,drop:0,lt:.9,hd:"rd",s:.9},{g:"gallop",l:16.5,drop:3,lt:.85,hd:"rd",s:.9,tuft:1}].forEach(function(o,i){for(var k in o)SP[i][k]=o[k]});
+var GT={bound:{cyc:100,stride:36,lift:16,legs:[[.12,.3],[.15,.3],[0,.3],[.03,.3]]},gallop:{cyc:76,stride:30,lift:12,legs:[[0,.42],[.1,.42],[.5,.42],[.6,.42]]},trot:{cyc:54,stride:24,lift:9,legs:[[0,.55],[.5,.55],[.5,.55],[0,.55]]}};
+var NOSE={rb:[58,-47],fx:[68,-45],hg:[66,-44],rd:[55,-46]},HP=[[-16,-27],[-20,-28],[22,-27],[17,-28]];
+function headP(hd){c.beginPath();
+  if(hd==="rb"){c.moveTo(22,-48);c.bezierCurveTo(22,-62,38,-68,48,-60);c.bezierCurveTo(53,-56,57,-52,59,-47);c.bezierCurveTo(60,-43,56,-40,51,-39);c.bezierCurveTo(42,-36,28,-36,22,-42)}
+  else if(hd==="fx"){c.moveTo(22,-48);c.bezierCurveTo(22,-62,36,-66,46,-58);c.bezierCurveTo(54,-52,64,-48,69,-45);c.bezierCurveTo(67,-41,58,-39,50,-39);c.bezierCurveTo(40,-36,28,-36,22,-42)}
+  else if(hd==="hg"){c.moveTo(22,-46);c.bezierCurveTo(24,-60,38,-64,48,-56);c.bezierCurveTo(56,-50,64,-46,67,-44);c.bezierCurveTo(65,-41,56,-39,48,-38);c.bezierCurveTo(38,-35,26,-36,22,-42)}
+  else{c.moveTo(22,-46);c.bezierCurveTo(22,-62,40,-68,50,-58);c.bezierCurveTo(56,-52,58,-46,54,-41);c.bezierCurveTo(48,-36,32,-34,24,-38);c.bezierCurveTo(22,-40,22,-44,22,-46)}
+  c.closePath()}
+function earS(sp,px,py,ang,col){if(sp.ear==="long"){ear(px,py,ang,col,sp.el+(col===sp.ec[1]?4:0));return}
+  c.save();c.translate(px,py);c.rotate(ang*.4);
+  if(sp.ear==="round"){ell(0,-6,8,8,0,col,2);ell(0,-5,4,4,0,"#e8b0a0",0)}
+  else{var h=sp.el;c.beginPath();c.moveTo(-8,0);c.lineTo(0,-h);c.lineTo(8,0);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle="#4a2f1b";c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(-4,-1);c.lineTo(0,-h*.7);c.lineTo(4,-1);c.closePath();c.fillStyle="#ffc0cb";c.fill();
+    if(sp.tip){c.beginPath();c.moveTo(-3.4,-h*.74);c.lineTo(0,-h);c.lineTo(3.4,-h*.74);c.closePath();c.fillStyle="#2a1a10";c.fill()}
+    if(sp.ear==="tuft"){c.beginPath();c.moveTo(0,-h);c.lineTo(-2,-h-9);c.moveTo(0,-h);c.lineTo(3,-h-8);c.stroke()}}
+  c.restore()}
+function footT(i,G,cp,mode,drop,hp,fp){var hind=i<2,hx=hind?-16:22,gnd=-drop;
+  if(mode==="air")return hind?[lp(-6,-47,hp)+(i?-4:0),lp(-5,-9,hp)-hp*8-drop]:[lp(20,46,fp)+(i%2?-4:0),lp(-6,-14,fp)-4-drop];
+  if(mode==="idle")return[hx+(hind?-2:3)+(i%2?(hind?-4:-5):0),gnd];
+  var lg=G.legs[i],pl=(((cp-lg[0])%1)+1)%1,d=lg[1],q;
+  if(pl<d){q=pl/d;return[hx+G.stride*(.5-q),gnd]}
+  q=(pl-d)/(1-d);return[hx+G.stride*(-.5+q),gnd-G.lift*Math.sin(Math.PI*q)]}
+function legIK(hp2,ft,l,dir,w,col,sock,rab){var hx=hp2[0],hy2=hp2[1],dx=ft[0]-hx,dy=ft[1]-hy2,d=Math.min(Math.hypot(dx,dy),l*2-.01),base=Math.atan2(dy,dx),A=Math.acos(Math.max(-1,Math.min(1,d/(2*l)))),ang=base-dir*A,kx=hx+Math.cos(ang)*l,ky=hy2+Math.sin(ang)*l,fx=hx+Math.cos(base)*d,fy=hy2+Math.sin(base)*d;
+  leg(hx,hy2,kx,ky,fx,fy,w,col,"#4a2f1b");
+  if(sock){c.strokeStyle=sock;c.lineWidth=w;c.lineCap="round";c.beginPath();c.moveTo(lp(kx,fx,.45),lp(ky,fy,.45));c.lineTo(fx,fy);c.stroke()}
+  if(rab)ell(fx+6,fy-2,11,4.5,0,col,2);else ell(fx+3,fy-1.5,6.5,3.6,0,sock||col,2)}
+function hero(){var x=W*.28;var ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var sp=SP[(L-1)%6],G=GT[sp.g],run=(st==="run"||st==="heaven")&&hy===0,air=hy>0,mode=air?"air":(run?"run":"idle"),cp=run?(wx/G.cyc)%1:0,up=0,pitch=0,hp=.15,fp=.1,OL="#4a2f1b",k;
+  if(air){var a=Math.max(0,Math.min(1,.5-vy/1500));hp=1-sm(a*1.2);fp=1;pitch=-.32+.6*a}
+  else if(run){if(sp.g==="bound"){if(cp>.42){var a2=(cp-.42)/.58;up=Math.sin(Math.PI*a2)*20;pitch=-.25+.55*a2}else pitch=.3-.55*(cp/.42)}else if(sp.g==="gallop"){up=5*Math.abs(Math.sin(Math.PI*cp));pitch=-.1*Math.cos(2*Math.PI*cp)}else{up=2*Math.abs(Math.sin(2*Math.PI*cp));pitch=.025*Math.sin(2*Math.PI*cp)}}
+  else pitch=Math.sin(t*1.6)*.015;
+  var eA=air?-.9:(run?-.5-Math.sin(cp*6.283)*.1:-.08+Math.sin(t*1.3)*.04),blink=(t%3.6)>3.45,nz=NOSE[sp.hd],nx=nz[0],ny=nz[1],drop=sp.drop,lt=sp.lt,rab=sp.hd==="rb",F=[0,1,2,3].map(function(i){return footT(i,G,cp,mode,drop,hp,fp)});
+  c.save();c.globalAlpha=ha;c.fillStyle="rgba(0,0,0,.22)";c.beginPath();c.ellipse(x,gy+4,Math.max(12,36-(hy+up)*.22),7,0,0,7);c.fill();
+  c.translate(x,gy-hy-up);c.scale(sp.s,sp.s);c.translate(0,drop);c.translate(0,-30);c.rotate(pitch);c.translate(0,30);
+  var fur=c.createLinearGradient(0,-60,0,-10);fur.addColorStop(0,sp.f[0]);fur.addColorStop(.6,sp.f[1]);fur.addColorStop(1,sp.f[2]);
+  c.fillStyle=sp.sc;c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.moveTo(24,-42);c.quadraticCurveTo(0,-46+Math.sin(t*11)*5,-24,-38+Math.sin(t*11+1)*8);c.lineTo(-20,-30+Math.sin(t*11+1)*8);c.quadraticCurveTo(2,-36,26,-35);c.closePath();c.fill();c.stroke();
+  legIK(HP[1],F[1],sp.l,1,10*lt,sp.f[2],sp.sock,rab);legIK(HP[3],F[3],sp.l,-1,7*lt,sp.f[2],sp.sock,false);
+  tailS(sp);
+  c.beginPath();c.moveTo(-40,-26);c.bezierCurveTo(-42,-47,-26,-58,-8,-54);c.bezierCurveTo(6,-51,16,-48,26,-47);c.bezierCurveTo(34,-42,34,-28,26,-22);c.bezierCurveTo(14,-12,-6,-10,-22,-12);c.bezierCurveTo(-34,-14,-40,-18,-40,-26);c.closePath();c.fillStyle=fur;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  ell(12,-20,14,7,.05,sp.b,0);ell(0,-15,28,5,0,"rgba(0,0,0,.08)",0);
+  c.beginPath();c.moveTo(-34,-22);c.bezierCurveTo(-40,-44,-16,-54,-6,-40);c.bezierCurveTo(-1,-28,-10,-12,-24,-12);c.bezierCurveTo(-31,-13,-34,-17,-34,-22);c.closePath();var hg=c.createLinearGradient(-30,-50,-10,-12);hg.addColorStop(0,sp.hc[0]);hg.addColorStop(1,sp.hc[1]);c.fillStyle=hg;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  if(sp.spines){c.lineWidth=1.8;for(k=0;k<22;k++){var xx=-38+k*3.6,yy=-47-Math.sin((xx+40)/70*Math.PI)*8;c.strokeStyle=k%2?"#2a190c":"#c0a070";c.beginPath();c.moveTo(xx,yy+6);c.lineTo(xx-6,yy-5+(k%3));c.stroke()}}
+  if(sp.stripes){c.strokeStyle="rgba(150,80,30,.55)";c.lineWidth=2.4;for(k=0;k<5;k++){c.beginPath();c.moveTo(-26+k*9,-50+Math.abs(k-2)*2);c.quadraticCurveTo(-24+k*9,-42,-28+k*9,-34);c.stroke()}}
+  c.strokeStyle="rgba(100,60,30,.38)";c.lineWidth=1.2;for(k=0;k<12;k++){var f0=-34+k*5,g0=-47-Math.sin((f0+40)/70*Math.PI)*7;c.beginPath();c.moveTo(f0,g0+3);c.lineTo(f0-3,g0+8);c.stroke()}
+  c.strokeStyle="rgba(255,240,210,.6)";c.lineWidth=2.4;c.beginPath();c.moveTo(-34,-47);c.quadraticCurveTo(-8,-61,24,-50);c.stroke();
+  legIK(HP[0],F[0],sp.l,1,12*lt,sp.f[1],sp.sock,rab);legIK(HP[2],F[2],sp.l,-1,8*lt,sp.f[1],sp.sock,false);
+  ell(24,-42,10,9,0,fur,0);earS(sp,31,-60,eA-.05,sp.ec[0]);earS(sp,38,-61,eA+.28,sp.ec[1]);
+  headP(sp.hd);c.fillStyle=fur;c.fill();c.strokeStyle=OL;c.lineWidth=2.2;c.stroke();
+  ell(nx-10,-43,(sp.hd==="fx"?12:sp.snout?11:9)+(sp.hd==="fx"?0:0),(sp.snout?7:5.5),.12,sp.b,0);ell(36,-44,9,6,0,"rgba(240,215,180,.35)",0);
+  if(sp.tuft||sp.hd==="fx"){c.beginPath();c.moveTo(38,-38);c.lineTo(26,-35);c.lineTo(34,-34);c.lineTo(24,-30);c.lineTo(38,-33);c.closePath();c.fillStyle=sp.b;c.fill();c.strokeStyle=OL;c.lineWidth=1.6;c.stroke()}
+  var ex2=sp.hd==="hg"?44:42,ey2=sp.hd==="hg"?-53:-55;
+  if(blink){c.strokeStyle=OL;c.lineWidth=2;c.beginPath();c.moveTo(ex2-4,ey2);c.quadraticCurveTo(ex2,ey2+3,ex2+4,ey2);c.stroke()}else{ell(ex2,ey2,4.6,sp.hd==="fx"?4.2:5,sp.hd==="fx"?-.25:0,"#2a170a",0);ell(ex2+.4,ey2-.4,3.1,3.4,0,sp.hd==="fx"?"#c98a1a":"#7a431d",0);ell(ex2+.6,ey2-.6,1.9,2.2,0,"#120a04",0);ell(ex2+1.8,ey2-2,1.5,1.5,0,"#fff",0)}
+  ell(nx,ny,2.8,2.3,.3,sp.nose,1.2);ell(nx-.8,ny-1,.9,.7,0,"rgba(255,255,255,.7)",0);c.strokeStyle=OL;c.lineWidth=1.4;c.beginPath();c.moveTo(nx-1,ny+3);c.quadraticCurveTo(nx-4,ny+6,nx-9,ny+5);c.stroke();
+  if(sp.hd!=="hg"){c.strokeStyle="rgba(60,40,25,.6)";c.lineWidth=1;c.beginPath();c.moveTo(nx-6,ny+2);c.lineTo(nx+10,ny-3);c.moveTo(nx-6,ny+4);c.lineTo(nx+10,ny+4);c.moveTo(nx-6,ny+6);c.lineTo(nx+8,ny+10);c.stroke()}
+  c.fillStyle=sp.sc;c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.roundRect(17,-47,18,9,4);c.fill();c.stroke();
+  c.restore()}
+var TITLES=["Ilm izlovchi","Odob sohibi","Rostgoʻy","Mehribon yurak","Sabrli qahramon","Ilm chiroqchisi","Hikmat egasi","Nur sochuvchi","Saxovatli dil","Qalb qahramoni","Ilm bogʻboni","Eshiklar sultoni"];
+function bossTitle(l){var n=Math.floor(l/5);return TITLES[(n-1)%12]+(n>12?" · "+(Math.floor((n-1)/12)+1)+"-daraja":"")}
+function ttl(){var n=Math.floor((Math.max(S.best,S.lv)-1)/5);return n>0?"🏅 Unvoningiz: "+bossTitle(n*5):""}
+var HARP=[392,440,523,587,659,784,880,1047];
+function musStep(){if(!S.snd||S.mus===0||document.hidden||paused)return;
+  if(st==="heaven"){var i=mb%8;if(i===0){[196,247,294].forEach(function(f){pad(f,4,.03,0)})}bell(HARP[(mb*3+Math.floor(mb/4))%8],1.8,.05,0);if(mb%5===0)bell(1319,1.2,.025,.15);mb++;return}
+  if(st!=="run"&&st!=="door")return;var bar=Math.floor(mb/8)%4,i2=mb%8,n=MEL[bar][i2];if(i2===0)CH[bar].forEach(function(f){pad(f,3.6,.02,0)});if(n)flute(n,1,.035);mb++}
+function askOld3(){st="ask";cq=pickQ();ov.className="ov top";ov.innerHTML="";ov.hidden=false;hud.hidden=true;
+  var d=el("div","card qc"),hd=el("div","qh",(isBoss?"✨ Katta eshik · "+(4-bq)+"/3 · ":"")+CAT[cq[0]]);hd.style.background=CC[cq[0]];d.appendChild(hd);d.appendChild(el("h2","qt",cq[2]));
+  var msg=el("p","qm",""),opts=shuffle(cq[3].map(function(x,i){return{t:x,ok:i===0}})),bs=[];
+  opts.forEach(function(o,i){var b=el("button","opt"),l=el("span","lt",LT[i]);b.style.background=OC[i];b.appendChild(l);b.appendChild(el("span","ot",o.t));bs.push(b);
+    b.addEventListener("click",function(){
+      if(o.ok){bs.forEach(function(x){x.disabled=true});b.classList.add("ok");l.textContent="✓";
+        if(isBoss&&bq>1){msg.textContent=OKS[rnd(OKS.length)]+" Keyingi savol…";bell(784,.8,.1,0);bell(988,.8,.08,.12);setTimeout(function(){bq--;ask()},900)}
+        else{msg.textContent=OKS[rnd(OKS.length)]+(isBoss?" Katta eshik ochilmoqda… ✨":" Eshik ochilmoqda… 🎉");note(784,.3);burst(W/2,H*.35,isBoss?30:18);doorTune();setTimeout(function(){ov.hidden=true;hud.hidden=false;st="open";openT=0},1000)}}
+      else{wrong++;b.classList.add("no");b.disabled=true;l.textContent="✕";msg.textContent="Yana oʻylab koʻr 🙂";note(200,.2)}});
+    d.appendChild(b)});
+  d.appendChild(msg);ov.appendChild(d)}
+var HP2=[
+{n:"Kavsar bogʻi",sk:["#8fe9dc","#dcfbe8","#fff6cc"],gl:"255,250,200",c1:"#1f9d55",c2:"#9be36a",tk:"#7a5230",fog:"#e6fbe8",fr:["#e63946","#7b2cbf","#ffb703"],gr:["#5ee06f","#2fa84f"],rv:["#5cc8ff","#fffaf0","#ffc94d"],fl:["#ff9ec8","#ffd23f","#ffffff"],ca:["Bogʻlar ostidan daryolar oqadi — Qurʼonda shunday taʼriflangan.","Suvi oʻzgarmaydigan daryolar, mazasi oʻzgarmaydigan sut daryolari va tozalangan asal daryolari bor (Muhammad surasi).","Soyali daraxtlar va shirin mevalar — bu ne'matlar hech tugamaydi."]},
+{n:"Marvarid qasrlari",sk:["#ffc9e0","#ffeedd","#fff9d8"],gl:"255,235,190",c1:"#2e8b57",c2:"#c6f28a",tk:"#8a6038",fog:"#fff0e6",fr:["#ffb703","#ff6b8b","#c77dff"],gr:["#6fdc7a","#3dae58"],rv:["#7fd8ff","#e6f7ff","#7fd8ff"],fl:["#ff9ec8","#ffd23f","#ffffff"],ca:["Moʻminlar uchun jannatda goʻzal qasrlar va bogʻlar tayyorlab qoʻyilgan (Qurʼon).","U yerda na qoʻrquv bor, na gʻam (Qurʼon).","«Rayyon» eshigidan roʻza tutuvchilar kiradi (hadis)."]},
+{n:"Sidra va nur bogʻi",sk:["#3b2a8a","#6d5bd0","#bde0ff"],gl:"200,220,255",c1:"#1d5fa8",c2:"#9ee6ff",tk:"#4a3a7a",fog:"#a8b8ff",fr:["#fff3a0","#9ad1ff","#ffd6ff"],gr:["#4fd6c0","#27a39a"],rv:["#8fe6ff","#ffffff","#8fe6ff"],fl:["#9ad1ff","#ffffff","#ffd6ff"],ca:["Sidratul-muntaho — Paygʻambarimiz Meʼroj kechasida koʻrgan ulugʻ daraxt (Qurʼon).","Jannat qoʻriqchilari moʻminlarni «Sizlarga salom boʻlsin!» deb kutib oladi (Zumar surasi).","Jannatda charchoq yetmaydi (Hijr surasi)."]},
+{n:"Firdavs bogʻi",sk:["#7fc6ff","#d9f3ff","#fff7d6"],gl:"255,255,220",c1:"#2a9d4f",c2:"#ffc2e2",tk:"#7a5a3a",fog:"#eaf9ff",fr:["#ff9ec8","#ffffff","#ffd23f"],gr:["#7be37e","#3fb85a"],rv:["#6fd0ff","#ffffff","#6fd0ff"],fl:["#ff9ec8","#c77dff","#ffffff"],ca:["Firdavs — jannatning eng yuqori darajasi (hadis).","Imon, yaxshi amal va odob insonni jannatga yetaklaydi, inshaalloh.","Alloh taolo yaxshi bandalarini ne'matlar bilan mukofotlaydi."]}];
+function htree(x,s,P,seed,fk){ftree(x,s,P,false,fk,seed);if(fk>.1)return;c.shadowColor="rgba("+P.gl+",.9)";c.shadowBlur=8;for(var j=0;j<7;j++){var fx=x+(hs(seed*3+j)-.5)*80*s,fy=gy+2-(50+hs(seed*5+j)*70)*s;c.fillStyle=P.fr[j%3];c.beginPath();c.arc(fx,fy,4.6*s,0,7);c.fill()}c.shadowBlur=0}
+function wf(x,top){var w=26,h=gy-top,g=c.createLinearGradient(x,top,x,gy);g.addColorStop(0,"rgba(255,255,255,.95)");g.addColorStop(1,"rgba(170,225,255,.75)");c.fillStyle=g;c.fillRect(x-w/2,top,w,h);c.fillStyle="rgba(255,255,255,.85)";for(var k=0;k<6;k++){c.fillRect(x-w/2+(k*5)%w,top+((t*120+k*37)%h),3,14)}var mg=c.createRadialGradient(x,gy,2,x,gy,36);mg.addColorStop(0,"rgba(255,255,255,.6)");mg.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=mg;c.fillRect(x-40,gy-40,80,50)}
+function rainbow(x){var cols=["#ff4d4d","#ff9f1c","#ffe14d","#4dd26a","#4da6ff","#6b5bff","#b565ff"];c.lineWidth=8;for(var i=0;i<7;i++){c.strokeStyle=cols[i];c.globalAlpha=.45;c.beginPath();c.arc(x,gy+40,230-i*8,Math.PI*1.1,Math.PI*1.9);c.stroke()}c.globalAlpha=1}
+function palace(x,s,P){var w=120*s,h=62*s,b=gy+2,g=c.createLinearGradient(0,b-h,0,b);g.addColorStop(0,"#fffdf5");g.addColorStop(1,"#f1d3e2");
+  [-1,1].forEach(function(d){var tx=x+d*(w/2+14*s);c.fillStyle=g;c.fillRect(tx-7*s,b-h-38*s,14*s,h+38*s);c.fillStyle="#ffd86b";c.beginPath();c.arc(tx,b-h-38*s,9*s,Math.PI,0);c.fill();c.fillRect(tx-1,b-h-52*s,2,10*s)});
+  c.fillStyle=g;c.fillRect(x-w/2,b-h,w,h);c.fillStyle="#ffd86b";c.beginPath();c.ellipse(x,b-h,32*s,36*s,0,Math.PI,0);c.fill();c.fillRect(x-1.5,b-h-52*s,3,16*s);c.beginPath();c.arc(x,b-h-54*s,4*s,0,7);c.fill();
+  c.shadowColor="rgba(255,240,150,.9)";c.shadowBlur=10;c.fillStyle="rgba(255,244,160,.95)";for(var k=-2;k<=2;k++){c.beginPath();c.roundRect(x+k*21*s-5*s,b-h*.78,10*s,h*.6,[5*s,5*s,0,0]);c.fill()}c.shadowBlur=0}
+function glowTree(x){var b=gy+2,g=c.createLinearGradient(x-24,0,x+24,0);g.addColorStop(0,"#6a4fb3");g.addColorStop(1,"#3a2a7a");c.fillStyle=g;c.beginPath();c.moveTo(x-26,b);c.quadraticCurveTo(x-14,b-120,x-10,b-200);c.lineTo(x+10,b-200);c.quadraticCurveTo(x+14,b-120,x+26,b);c.fill();
+  c.shadowColor="rgba(200,230,255,.9)";c.shadowBlur=24;[[0,-250,90],[-70,-215,64],[70,-215,64],[-40,-290,58],[40,-290,58],[0,-185,60]].forEach(function(a){var cx=x+a[0],cy=b+a[1],rg=c.createRadialGradient(cx-10,cy-12,6,cx,cy,a[2]);rg.addColorStop(0,"#ffffff");rg.addColorStop(.6,"#9ee6ff");rg.addColorStop(1,"#5aa8ff");c.fillStyle=rg;c.beginPath();c.arc(cx,cy,a[2],0,7);c.fill()});c.shadowBlur=0;
+  for(var j=0;j<14;j++){var lx=x+(hs(j)-.5)*180,ly=b-170-hs(j+7)*130+Math.sin(t*2+j)*4;c.fillStyle="rgba(255,244,170,"+(.5+.5*Math.sin(t*3+j))+")";c.beginPath();c.arc(lx,ly,3,0,7);c.fill()}}
+function dove(x,y,f){c.save();c.translate(x,y);var fl=Math.sin(f)*10;ell(0,0,10,6,0,"#fff",1.2);ell(8,-3,4,3.5,0,"#fff",1.2);c.fillStyle="#ffb703";c.beginPath();c.moveTo(11,-3);c.lineTo(15,-2);c.lineTo(11,-1);c.fill();c.fillStyle="#fff";c.strokeStyle="#9bb0c8";c.lineWidth=1.2;c.beginPath();c.moveTo(-2,-2);c.quadraticCurveTo(-8,-14-fl,-16,-8-fl);c.quadraticCurveTo(-8,-6,2,0);c.closePath();c.fill();c.stroke();ell(-12,2,7,3,.3,"#fff",1);c.restore()}
+function heavenScene(){var P=HP2[hv],g,i;
+  g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,P.sk[0]);g.addColorStop(.55,P.sk[1]);g.addColorStop(1,P.sk[2]);c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+  g=c.createRadialGradient(W*.5,H*.22,10,W*.5,H*.22,260);g.addColorStop(0,"rgba("+P.gl+",.9)");g.addColorStop(1,"rgba("+P.gl+",0)");c.fillStyle=g;c.fillRect(0,0,W,gy);
+  c.save();c.translate(W*.5,H*.22);c.rotate(t*.08);c.fillStyle="rgba("+P.gl+",.09)";for(i=0;i<10;i++){c.rotate(Math.PI/5);c.beginPath();c.moveTo(0,0);c.lineTo(420,-30);c.lineTo(420,30);c.fill()}c.restore();
+  layer(.04,260,function(x,i){c.fillStyle=mx(P.c1,P.fog,.6);c.beginPath();c.ellipse(x,gy+4,170,70+hs(i)*50,0,Math.PI,0);c.fill()});
+  if(hv===0)layer(.07,340,function(x,i){wf(x+hs(i+2)*60,gy-110-hs(i)*40)});
+  else if(hv===1)layer(.06,380,function(x,i){palace(x,.85+hs(i)*.4,P)});
+  else if(hv===2)layer(.04,1100,function(x){glowTree(x)});
+  else{layer(.03,800,function(x){rainbow(x)});layer(.08,420,function(x,i){wf(x+hs(i+5)*50,gy-100-hs(i)*30)})}
+  layer(.12,70,function(x,i){ftree(x,.5+hs(i)*.2,P,false,.55,i)});
+  g=c.createLinearGradient(0,gy-170,0,gy);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(1,"rgba(255,255,255,.35)");c.fillStyle=g;c.fillRect(0,gy-170,W,170);
+  layer(.3,120,function(x,i){htree(x,.8+hs(i+1)*.3,P,i,.25)});
+  layer(.6,170,function(x,i){if(hs(i+9)<.7)htree(x,1+hs(i)*.35,P,i+3,0);else{for(var f=0;f<3;f++)flower(x+f*9,P,i*7+f)}});
+  g=c.createLinearGradient(0,gy,0,gy+30);g.addColorStop(0,P.gr[0]);g.addColorStop(1,P.gr[1]);c.fillStyle=g;c.fillRect(-10,gy,W+20,36);
+  c.fillStyle="rgba(255,236,170,.55)";layer(1,48,function(x){c.beginPath();c.ellipse(x,gy+16,20,6,0,0,7);c.fill()});
+  var rh=H-gy-36,ry=gy+36;for(i=0;i<3;i++){var yy=ry+i*rh/3,col=hv===0?P.rv[i]:P.rv[0];g=c.createLinearGradient(0,yy,0,yy+rh/3);g.addColorStop(0,col);g.addColorStop(1,mx(col,"#ffffff",.3));c.fillStyle=g;c.fillRect(-10,yy,W+20,rh/3+1)}
+  c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=1.6;layer(1,40,function(x,i){var y2=ry+((hs(i)*rh)%rh);c.beginPath();c.moveTo(x,y2);c.lineTo(x+14+Math.sin(t*3+i)*4,y2);c.stroke()});
+  layer(1,110,function(x,i){if(hs(i+31)<.7)for(var f=0;f<3;f++)flower(x+f*9,P,i*7+f)});
+  for(i=0;i<16;i++){var ox=(i*53+t*(6+i%4*3))%(W+40)-20,oy=H-((t*(14+i%3*8)+i*71)%(H+40));c.fillStyle="rgba("+P.gl+","+(.35+.4*Math.sin(t*2+i))+")";c.shadowColor="rgba("+P.gl+",1)";c.shadowBlur=10;c.beginPath();c.arc(ox,oy,1.8+(i%3),0,7);c.fill()}c.shadowBlur=0;
+  if(hv===1||hv===3)for(i=0;i<3;i++)dove(((i*140+t*30)%(W+80))-40,H*(.22+i*.07)+Math.sin(t+i)*8,t*9+i)}
+function wrapT(txt,mw){var w=txt.split(" "),ls=[],cur="";w.forEach(function(x){var tt=cur?cur+" "+x:x;if(c.measureText(tt).width>mw&&cur){ls.push(cur);cur=x}else cur=tt});ls.push(cur);return ls}
+function hcap(){var P=HP2[hv],txt=null,a=1;
+  if(wx<260){txt="🌿 "+P.n;a=Math.min(1,(260-wx)/80)}
+  else{var i=Math.floor((wx-300)/520),ph=(wx-300)-i*520;if(i>=0&&i<3&&ph<450){txt=P.ca[i];a=Math.min(1,ph/60,(450-ph)/60)}else if(wx>distH-380){txt="Haqiqiy jannat bundan ham goʻzal! Hadisi qudsiyda: koʻz koʻrmagan, quloq eshitmagan va qalbga kelmagan ne'matlar tayyorlangan.";a=Math.min(1,(wx-(distH-380))/60)}}
+  if(!txt)return;c.save();c.globalAlpha=Math.max(0,Math.min(1,a));c.font="700 16px Fredoka,sans-serif";var ls=wrapT(txt,W-60),bh=ls.length*22+18,y0=H*.12;c.fillStyle="rgba(255,255,255,.92)";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.roundRect(20,y0,W-40,bh,16);c.fill();c.stroke();c.fillStyle="#1f2a44";c.textAlign="center";c.textBaseline="middle";ls.forEach(function(l,k){c.fillText(l,W/2,y0+20+k*22)});c.restore()}
+function door2(x,p){var gl=c.createRadialGradient(x,gy-100,10,x,gy-100,190);gl.addColorStop(0,"rgba(255,226,120,.75)");gl.addColorStop(1,"rgba(255,226,120,0)");c.fillStyle=gl;c.fillRect(x-200,gy-300,400,320);c.save();c.translate(x,gy);c.scale(1.5,1.5);c.translate(-x,-gy);door(x,p);c.restore();for(var i=0;i<8;i++){var a=t*1.5+i*.8;em("✨",x+Math.cos(a)*90,gy-110+Math.sin(a*1.3)*70,16)}}
+function startHeaven(){hv=(((L/5-1)%4)+4)%4;st="heaven";flash=1;wx=0;hy=0;vy=0;jumps=0;obs=[];coins=[];parts=[];v=150;distH=2000;hud.hidden=true;for(var x=260;x<distH-200;x+=170)for(var i=0;i<5;i++)coins.push({x:x+i*34,h:70+Math.sin(i/4*Math.PI)*45,g:0});fanfare()}
+function update(dt){
+  if(paused)return;
+  t+=dt;if(st==="run"||st==="heaven")S.play+=dt;flash=Math.max(0,flash-dt*1.1);invul=Math.max(0,invul-dt);shake=Math.max(0,shake-dt);hintT=Math.max(0,hintT-dt);introT=Math.max(0,introT-dt);
+  if(st==="run"||st==="door"||st==="ask"||st==="open"||st==="heaven"){vy-=1900*dt;hy+=vy*dt;if(hy<=0){hy=0;vy=0;jumps=0}}
+  if(st==="run"){wx+=v*dt;
+    for(var i=0;i<obs.length;i++){var o=obs[i];if(o.vx&&Math.abs(o.x-wx)<800)o.x+=o.vx*dt;if(o.k==="frog")o.hop=Math.abs(Math.sin(t*3+o.ph))*26;
+      var dx=Math.abs(o.x-wx),hit=o.k==="puddle"?(dx<o.w/2-2&&hy<12):(dx<o.w/2+16&&hy<o.h+o.hop-4);
+      if(hit&&invul<=0){o.bad=1;combo=0;lives--;invul=1.5;shake=.3;vy=380;sfxHurt();if(o.k==="puddle"){sfxSplash();for(var sp2=0;sp2<8;sp2++)parts.push({x:W*.28,y:gy-10,vx:(Math.random()-.5)*200,vy:-200-Math.random()*150,l:.9,e:"💧",g:600,s:18})}updHud();if(lives<=0){lose();return}}
+      if(!o.p&&wx>o.x+o.w/2+24){o.p=1;if(!o.bad){combo=Math.min(combo+1,5);bell(SC[combo],.8,.04,0)}}}
+    coins.forEach(function(q){if(!q.g&&Math.abs(q.x-wx)<32&&Math.abs(hy+30-q.h)<42){q.g=1;S.st++;note(900+rnd(300),.1,.1);fx(W*.28,gy-q.h-30,"+1");updHud()}});
+    hudT-=dt;if(hudT<=0){hudT=.2;updHud()}
+    if(wx>=dist-170){wx=dist-170;st="door";doorT=.6;updHud()}}
+  else if(st==="door"){doorT-=dt;if(doorT<=0)ask()}
+  else if(st==="open"){openT+=dt;if(wx<dist-20&&openT>.5)wx+=150*dt;if(openT>=(isBoss?2.3:1.5)){if(isBoss)startHeaven();else gift()}}
+  else if(st==="heaven"){wx+=v*dt;coins.forEach(function(q){if(!q.g&&Math.abs(q.x-wx)<32&&Math.abs(hy+30-q.h)<42){q.g=1;S.st++;bell(HARP[rnd(8)]*2,.7,.05,0);fx(W*.28,gy-q.h-30,"+1")}});if(wx>=distH){flash=1;gift()}}
+  for(var q=parts.length-1;q>=0;q--){var p=parts[q];p.l-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)parts.splice(q,1)}}
+function draw(){var hx=W*.28,hvn=st==="heaven";c.save();if(shake>0)c.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+  if(hvn)heavenScene();else scene();
+  if(!hvn){if(dist-wx<W){var dxp=hx+(dist-wx),dp=st==="open"?Math.min(1,openT/.6):0;if(isBoss)door2(dxp,dp);else door(dxp,dp)}
+    obs.forEach(function(o){var sx=hx+(o.x-wx);if(sx<-80||sx>W+80)return;var d=o.x-wx;drawOb(o,sx);
+      if(d>40&&d<320&&st==="run"){var wy=gy-72+Math.sin(t*8)*4;c.fillStyle="#ffd23f";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.moveTo(sx,wy+18);c.lineTo(sx-13,wy-4);c.lineTo(sx+13,wy-4);c.closePath();c.fill();c.stroke();c.fillStyle="#1f2a44";c.font="700 13px Fredoka,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("!",sx,wy+5)}})}
+  coins.forEach(function(q){if(q.g)return;var sx=hx+(q.x-wx);if(sx<-30||sx>W+30)return;var cy=gy-q.h-30+Math.sin(t*5+q.x)*3,sc=Math.abs(Math.cos(t*3+q.x*.05))*.7+.3;c.save();c.translate(sx,cy);c.scale(sc,1);var cg=c.createRadialGradient(-3,-3,2,0,0,14);cg.addColorStop(0,"#fff7b0");cg.addColorStop(1,"#ffb703");c.shadowColor="rgba(255,255,255,.95)";c.shadowBlur=10;ell(0,0,13,13,0,cg,3);c.shadowBlur=0;ell(0,0,7,7,0,"rgba(255,255,255,0)",2);c.restore()});
+  hero();if(!hvn)ambient();bird();if(!hvn)fgrass();if(!hvn)weatherFX();
+  parts.forEach(function(p){c.globalAlpha=Math.min(1,p.l);if(p.t){c.font="700 "+p.s+"px Fredoka,sans-serif";c.fillStyle="#ff9f1c";c.textAlign="center";c.fillText(p.e,p.x,p.y)}else em(p.e,p.x,p.y,p.s,p.l*3);c.globalAlpha=1});
+  if(hintT>0&&st==="run"){c.font="700 20px Fredoka,sans-serif";var hs2="👆 Sakrash uchun ekranga bos!",tw=c.measureText(hs2).width+28;c.fillStyle="#fff";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.roundRect(W/2-tw/2,H*.3,tw,40,16);c.fill();c.stroke();c.fillStyle="#1f2a44";c.textAlign="center";c.textBaseline="middle";c.fillText(hs2,W/2,H*.3+21)}
+  banner();if(hvn)hcap();c.restore();
+  if(flash>0){c.fillStyle="rgba(255,255,255,"+Math.min(1,flash)+")";c.fillRect(0,0,W,H)}}
+function dayKey(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function touchDay(){var k=dayKey();if(S.day!==k){S.streak=S.day===dayKey(new Date(Date.now()-864e5))?(S.streak||0)+1:1;S.day=k;S.dq=0;S.dl=0;S.sd=S.st;S.dclaim=0;save()}}
+function dm(){var ds=Math.max(0,S.st-(S.sd||0));return[["3 savolga toʻgʻri javob",S.dq>=3,Math.min(3,S.dq)+"/3"],["30 ta ⭐ yigʻish",ds>=30,Math.min(30,ds)+"/30"],["2 bosqichni yutish",S.dl>=2,Math.min(2,S.dl)+"/2"]]}
+function dmCheck(){if(dm().every(function(x){return x[1]})&&!S.dclaim){S.dclaim=1;S.st+=20;save();return true}return false}
+var voice=null;
+function pickVoice(){try{var vs=speechSynthesis.getVoices()||[],u=vs.filter(function(v){return/^uz/i.test(v.lang)});if(!u.length)u=vs.filter(function(v){return/^tr/i.test(v.lang)});voice=u[0]||null}catch(e){voice=null}return voice}
+function ttsT(x){return String(x).replace(/[ʻʼ’‘`]/g,"'").replace(/s\.a\.v\./g,"sollallohu alayhi vasallam").replace(/a\.s\./g,"alayhissalom").replace(/[«»]/g,"").replace(/\s+/g," ")}
+function speakOld(txt,force){if(!(S.tts||force)||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(ttsT(txt)),v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang="uz-UZ";u.rate=.88;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+try{if(window.speechSynthesis){speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}}catch(e){}
+var rainG=null,natT=0;
+function ensureRain(){var a=AC();if(!a||rainG)return;var b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;var sr=a.createBufferSource();sr.buffer=b;sr.loop=true;var f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=3000;f.Q.value=.4;rainG=a.createGain();rainG.gain.value=0;sr.connect(f);f.connect(rainG);rainG.connect(a.destination);sr.start()}
+function chirp(){var a=AC();if(!a)return;var tt=a.currentTime,base=2200+rnd(1800),n=2+rnd(3);for(var i=0;i<n;i++){var o=a.createOscillator(),g=a.createGain(),q=tt+i*.11;o.type="sine";o.frequency.setValueAtTime(base,q);o.frequency.exponentialRampToValueAtTime(base*(1.3+Math.random()*.5),q+.07);g.gain.setValueAtTime(.0001,q);g.gain.linearRampToValueAtTime(.022,q+.01);g.gain.exponentialRampToValueAtTime(.0001,q+.09);o.connect(g);g.connect(a.destination);o.start(q);o.stop(q+.12)}}
+function cricket(){var a=AC();if(!a)return;var tt=a.currentTime;for(var i=0;i<6;i++){var o=a.createOscillator(),g=a.createGain(),q=tt+i*.09;o.type="sine";o.frequency.value=4300;g.gain.setValueAtTime(.0001,q);g.gain.linearRampToValueAtTime(.012,q+.02);g.gain.exponentialRampToValueAtTime(.0001,q+.06);o.connect(g);g.connect(a.destination);o.start(q);o.stop(q+.08)}}
+function natTick(){var play=S.snd&&S.nat!==0&&!document.hidden&&!paused&&(st==="run"||st==="door"||st==="heaven"),rain=play&&st!=="heaven"&&L%5===2;
+  if(rain){ensureRain();if(rainG&&ac)rainG.gain.setTargetAtTime(.05,ac.currentTime,.5)}else if(rainG&&ac)rainG.gain.setTargetAtTime(0,ac.currentTime,.3);
+  if(!play)return;natT-=.25;if(natT<=0){natT=3+Math.random()*5;if(!rain){if(st!=="heaven"&&(L-1)%4===3)cricket();else chirp()}}}
+setInterval(natTick,250);
+function weatherFX(){var k=(L-1)%4,wt=L%5===2?1:(L%5===4?2:0),i,vg=c.createRadialGradient(W/2,H*.55,H*.25,W/2,H*.55,H*.75);vg.addColorStop(0,"rgba(0,20,10,0)");vg.addColorStop(1,"rgba(0,20,10,.28)");c.fillStyle=vg;c.fillRect(0,0,W,H);
+  if(wt===1){c.fillStyle="rgba(40,60,90,.16)";c.fillRect(0,0,W,H);c.strokeStyle="rgba(210,228,255,.55)";c.lineWidth=1.3;for(i=0;i<70;i++){var x=((i*37+t*60)%(W+60))-30,y=((i*53+t*520)%(H+40))-20;c.beginPath();c.moveTo(x,y);c.lineTo(x-5,y+16);c.stroke()}
+    c.strokeStyle="rgba(255,255,255,.4)";for(i=0;i<8;i++){var rr=((t*1.5+i*.13)%1);c.beginPath();c.ellipse((i*61+30)%W,gy+6+(i%3)*14,4+rr*10,1.5+rr*3,0,0,7);c.stroke()}}
+  else if(wt===2&&k!==3){for(i=0;i<5;i++){var fx=(((i*190-t*14-wx*.12*(1+i*.2))%(W+300))+W+300)%(W+300)-150,fy=gy-120+i*28,fg=c.createRadialGradient(fx,fy,10,fx,fy,170);fg.addColorStop(0,"rgba(255,255,255,.28)");fg.addColorStop(1,"rgba(255,255,255,0)");c.fillStyle=fg;c.fillRect(fx-180,fy-170,360,340)}}}
+function doorOpen(msg,txt){msg.textContent=txt;note(784,.3);burst(W/2,H*.35,30);doorTune();setTimeout(function(){ov.hidden=true;hud.hidden=false;st="open";openT=0},1000)}
+var PZ=[{t:"Juftini top: kim — nima?",p:[["Ibrohim a.s.","Kaʼbani qurgan"],["Nuh a.s.","Katta kema yasagan"],["Yunus a.s.","Baliq qornida qolgan"],["Muso a.s.","Tavrot nozil boʻlgan"]],f:"Paygʻambarlar qissalari bizga sabr, imon va Allohga tayanishni oʻrgatadi."},
+{t:"Juftini top: namoz — vaqti",p:[["Bomdod","Tong otganda"],["Peshin","Tush vaqtidan keyin"],["Shom","Quyosh botgach"],["Xufton","Tun qorongʻusida"]],f:"Kuniga besh vaqt namoz: bomdod, peshin, asr, shom, xufton."},
+{t:"Juftini top: kitob — paygʻambar",p:[["Tavrot","Muso a.s."],["Zabur","Dovud a.s."],["Injil","Iso a.s."],["Qurʼon","Muhammad s.a.v."]],f:"Alloh paygʻambarlarga kitoblar nozil qilgan; Qurʼon — oxirgisi."},
+{t:"Juftini top: ibodat/bayram — oy yoki joy",p:[["Roʻza","Ramazon oyi"],["Qurbon hayiti","Zulhijja oyi"],["Haj","Makka"],["Ramazon hayiti","Shavvol oyi"]],f:"Ramazonda roʻza tutiladi, Zulhijjada Qurbon hayiti va haj boʻladi."}];
+var OR=[{t:"Besh vaqt namozni kun tartibida joylashtir:",a:["Bomdod","Peshin","Asr","Shom","Xufton"],f:"Kun tartibi: bomdod, peshin, asr, shom, xufton."},
+{t:"Paygʻambarlarni tarixiy tartibda joylashtir:",a:["Odam a.s.","Nuh a.s.","Ibrohim a.s.","Muso a.s.","Muhammad s.a.v."],f:"Odam alayhissalom birinchi, Muhammad sollallohu alayhi vasallam oxirgi paygʻambardir."},
+{t:"Hijriy oylarni tartibda joylashtir:",a:["Muharram","Safar","Rabiul avval","Rabiul oxir"],f:"Hijriy yil Muharram oyidan boshlanadi."},
+{t:"Namoz amallarini tartibda joylashtir:",a:["Takbir","Qiyom","Ruku","Sajda","Salom"],f:"Namoz takbir bilan boshlanib, salom bilan tugaydi."}];
+function pzShell(title,hd2,col,hint){st="ask";ov.className="ov top";ov.innerHTML="";ov.hidden=false;hud.hidden=true;var d=el("div","card qc"),hd=el("div","qh",hd2);hd.style.background=col;d.appendChild(hd);d.appendChild(el("h2","qt",title));var msg=el("p","qm",hint);return[d,msg]}
+function pairPuzzle(){var pz=PZ[Math.floor(L/5)%PZ.length];cq=["D",2,"juftlik",["x"],pz.f];var sh=pzShell(pz.t,"✨ Katta eshik · Juftlik","#a77bff","Chapdan birini, oʻngdan juftini tanla"),d=sh[0],msg=sh[1],cols=el("div","pcol"),A=el("div"),B=el("div"),sel=null,done=0,rs=shuffle(pz.p.map(function(x,i){return i}));
+  pz.p.forEach(function(x,i){var b=el("button","opt",x[0]);b.style.background="#4aa8ff";b.dataset.k=i;b.addEventListener("click",function(){if(b.disabled)return;if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel")});A.appendChild(b)});
+  rs.forEach(function(i){var b=el("button","opt",pz.p[i][1]);b.style.background="#ff8a5c";b.dataset.k=i;b.addEventListener("click",function(){if(b.disabled||!sel)return;if(String(sel.dataset.k)===String(b.dataset.k)){sel.classList.remove("sel");sel.classList.add("ok");b.classList.add("ok");sel.disabled=b.disabled=true;sel=null;done++;bell(HARP[rnd(8)],.8,.08,0);if(done===pz.p.length){S.ans.D++;S.ok.D++;S.dq++;doorOpen(msg,"Barakalla! Hammasini topding! ✨")}}else{wrong++;S.wr.D++;b.classList.add("no");sel.classList.remove("sel");sel=null;note(200,.2);setTimeout(function(){b.classList.remove("no")},400)}});B.appendChild(b)});
+  cols.appendChild(A);cols.appendChild(B);d.appendChild(cols);d.appendChild(msg);ov.appendChild(d)}
+function orderPuzzle(){var pz=OR[Math.floor(L/5)%OR.length];cq=["D",2,"tartib",["x"],pz.f];var sh=pzShell(pz.t,"✨ Katta eshik · Tartib","#ff7aa8","Birinchisidan boshlab ketma-ket bos"),d=sh[0],msg=sh[1],nx=0;
+  shuffle(pz.a.slice()).forEach(function(x,i){var b=el("button","opt",x);b.style.background=OC[i%4];b.addEventListener("click",function(){if(b.disabled)return;if(x===pz.a[nx]){nx++;b.disabled=true;b.classList.add("ok");b.textContent=nx+". "+x;bell(HARP[nx],.8,.08,0);if(nx===pz.a.length){S.ans.D++;S.ok.D++;S.dq++;doorOpen(msg,"Barakalla! Toʻgʻri tartib! ✨")}}else{wrong++;S.wr.D++;b.classList.add("no");note(200,.2);setTimeout(function(){b.classList.remove("no")},400);msg.textContent="Yana urinib koʻr 🙂"}});d.appendChild(b)});
+  d.appendChild(msg);ov.appendChild(d)}
+function recQ(cat,qt,wc){S.ans[cat]=(S.ans[cat]||0)+1;if(wc===0)S.ok[cat]=(S.ok[cat]||0)+1;else{S.miss[qt]=(S.miss[qt]||0)+wc;var ks=Object.keys(S.miss);if(ks.length>40){ks.sort(function(a,b){return S.miss[a]-S.miss[b]});delete S.miss[ks[0]]}}S.dq++;save()}
+function ask(){st="ask";if(isBoss){var bn=Math.floor(L/5)%3;if(bn===2){pairPuzzle();return}if(bn===0){orderPuzzle();return}}
+  cq=pickQ();ov.className="ov top";ov.innerHTML="";ov.hidden=false;hud.hidden=true;
+  var d=el("div","card qc"),hd=el("div","qh",(isBoss?"✨ Katta eshik · "+(4-bq)+"/3 · ":"")+CAT[cq[0]]),wc=0;hd.style.background=CC[cq[0]];
+  var msg=el("p","qm",""),opts=shuffle(cq[3].map(function(x,i){return{t:x,ok:i===0}})),bs=[],rd=cq[2]+". "+opts.map(function(o,i){return LT[i]+". "+o.t}).join(". ");
+  var sp=el("button","spk","🔊");sp.setAttribute("aria-label","Savolni oʻqib berish");sp.addEventListener("click",function(){speak(rd,true,function(r){if(r==="unsupported"||r.indexOf("error")===0)msg.textContent="🔇 Bu qurilmada ovoz chiqmadi. Sozlamalar → «Ovozni sinash»ni bosing yoki oʻyinni telefon brauzerida oching."})});hd.appendChild(sp);d.appendChild(hd);d.appendChild(el("h2","qt",cq[2]));
+  opts.forEach(function(o,i){var b=el("button","opt"),l=el("span","lt",LT[i]);b.style.background=OC[i];b.appendChild(l);b.appendChild(el("span","ot",o.t));bs.push(b);
+    b.addEventListener("click",function(){
+      if(o.ok){bs.forEach(function(x){x.disabled=true});b.classList.add("ok");l.textContent="✓";recQ(cq[0],cq[2],wc);
+        if(isBoss&&bq>1){msg.textContent=OKS[rnd(OKS.length)]+" Keyingi savol…";bell(784,.8,.1,0);bell(988,.8,.08,.12);setTimeout(function(){bq--;ask()},900)}
+        else doorOpen(msg,OKS[rnd(OKS.length)]+(isBoss?" Katta eshik ochilmoqda… ✨":" Eshik ochilmoqda… 🎉"))}
+      else{wc++;wrong++;S.wr[cq[0]]=(S.wr[cq[0]]||0)+1;b.classList.add("no");b.disabled=true;l.textContent="✕";msg.textContent="Yana oʻylab koʻr 🙂";note(200,.2)}});
+    d.appendChild(b)});
+  d.appendChild(msg);ov.appendChild(d);if(S.tts)speak(rd)}
+function menu(){paused=false;st="menu";var d=card("Ilm eshiklari",SPE[(S.lv-1)%6],"Doʻstlaringni qutqar!  "+PN[+PK-1]+" · ⭐ "+S.st);
+  d.appendChild(treasure());if(ttl())d.appendChild(el("p","",ttl()));
+  var m=dm(),mp=el("p","","🔥 Ketma-ket kun: "+(S.streak||1)+"\n🎯 "+m.map(function(x){return(x[1]?"✅ ":"▫️ ")+x[0]+" ("+x[2]+")"}).join(" · "));mp.style.fontSize=".88rem";d.appendChild(mp);
+  d.appendChild(el("p","","Eng yuqori bosqich: "+S.best));
+  addBtn(d,"Boshlash — "+S.lv+"-bosqich",function(){startLevel(S.lv)});
+  addBtn(d,"📋 Bosqichlarni tanlash",levels,"alt");addBtn(d,"🐾 Doʻstlar albomi",album,"alt");addBtn(d,"📖 Duo va suralar",learn,"alt");addBtn(d,"📊 Ota-onalar uchun",report,"alt");addBtn(d,"⚙️ Sozlamalar",settings,"alt")}
+function settingsOld(){var d=card("Sozlamalar","⚙️","");
+  addBtn(d,"🔊 Ovoz: "+(S.snd?"yoqilgan":"oʻchiq"),function(){S.snd=S.snd?0:1;save();settings()},"alt");
+  addBtn(d,"🎵 Musiqa: "+(S.mus===0?"oʻchiq":"yoqilgan"),function(){S.mus=S.mus===0?1:0;save();settings()},"alt");
+  addBtn(d,"🌿 Tabiat ovozlari: "+(S.nat===0?"oʻchiq":"yoqilgan"),function(){S.nat=S.nat===0?1:0;save();settings()},"alt");
+  addBtn(d,"🗣️ Savolni ovozda oʻqish: "+(S.tts?"yoqilgan":"oʻchiq"),function(){S.tts=S.tts?0:1;save();settings();if(S.tts)speak("Assalomu alaykum! Men savollarni oʻqib beraman.")},"alt");
+  if(S.tts){var v=pickVoice(),ip=el("p","",!window.speechSynthesis?"❌ Bu qurilmada ovoz oʻqish ishlamaydi.":v&&/^uz/i.test(v.lang)?"✅ Oʻzbek ovozi: "+v.name:v?"⚠️ Oʻzbek ovozi topilmadi, turkcha ovoz ishlatiladi (talaffuz aniq boʻlmasligi mumkin).":"⚠️ Alohida oʻzbek ovozi topilmadi; qurilmaning oddiy ovozi ishlatiladi.");ip.style.fontSize=".85rem";d.appendChild(ip)}
+  addBtn(d,"👨‍👩‍👧 Oʻyinchilar",profiles,"alt");addBtn(d,"✍️ Savol qoʻshish",addQ,"alt");addBtn(d,"Orqaga",menu)}
+function profiles(){var d=card("Oʻyinchilar","👨‍👩‍👧","Har bir bolaning yutuqlari alohida saqlanadi.");
+  for(var p=1;p<=4;p++)(function(p){var s2=readS(String(p)),row=el("div","prow"),inp=el("input","pin");inp.value=PN[p-1];inp.maxLength=14;inp.addEventListener("input",function(){PN[p-1]=inp.value||"Oʻyinchi "+p;try{localStorage.setItem("ie_names",JSON.stringify(PN))}catch(e){}});
+    var info=el("div","pinfo",(String(p)===PK?"✅ ":"")+"Bosqich "+s2.best+"\n⭐ "+s2.st),b=el("button","lb","Tanlash");
+    b.addEventListener("click",function(){save();PK=String(p);try{localStorage.setItem("ie_prof",PK)}catch(e){}S=readS();used=S.seen||{};Q.length=QB;(S.custom||[]).forEach(function(q){Q.push(q)});mb=0;menu()});
+    row.appendChild(inp);row.appendChild(info);row.appendChild(b);d.appendChild(row)})(p);
+  addBtn(d,"Orqaga",settings,"alt")}
+function album(){var d=card("Doʻstlar albomi","🐾","Qahramonlarga ism bering! Ular bosqichlarda sizga hamroh boʻladi.");
+  SP.forEach(function(sp,i){var lk=S.best<i+1,row=el("div","prow"),e=el("div","",lk?"❔":SPE[i]),inp=el("input","pin");e.style.fontSize="1.8rem";inp.placeholder=sp.n;inp.value=S.nick[i]||"";inp.disabled=lk;inp.maxLength=14;inp.addEventListener("input",function(){S.nick[i]=inp.value;save()});row.appendChild(e);row.appendChild(inp);row.appendChild(el("div","pinfo",lk?(i+1)+"-bosqichda ochiladi":sp.n));d.appendChild(row)});
+  addBtn(d,"Orqaga",menu,"alt")}
+function repText(){var N={O:"Odob",A:"Axloq",D:"Din"},tot=0,okt=0,t2=[];["O","A","D"].forEach(function(k){var a=S.ans[k]||0,o=S.ok[k]||0;tot+=a;okt+=o;t2.push(N[k]+": "+o+"/"+a+(a?" ("+Math.round(o/a*100)+"%)":""))});
+  var ms=Object.keys(S.miss).sort(function(a,b){return S.miss[b]-S.miss[a]}).slice(0,5);
+  return "Ilm eshiklari — hisobot ("+PN[+PK-1]+")\nBosqich: "+S.best+" · ⭐ "+S.st+"\nJami javob: "+tot+", birinchi urinishda toʻgʻri: "+okt+(tot?" ("+Math.round(okt/tot*100)+"%)":"")+"\n"+t2.join("\n")+"\nKetma-ket kun: "+(S.streak||1)+" · Oʻynalgan vaqt: "+Math.round(S.play/60)+" daqiqa"+(ms.length?"\nKoʻp xato qilingan savollar:\n- "+ms.join("\n- "):"")}
+function report(){var d=card("Ota-onalar uchun hisobot","📊","Bolaning javoblari asosida (maʼlumot faqat shu qurilmada saqlanadi).");
+  var N={O:"Odob",A:"Axloq",D:"Din"},worst=null,wp=101;
+  ["O","A","D"].forEach(function(k){var a=S.ans[k]||0,o=S.ok[k]||0,pct=a?Math.round(o/a*100):0,lab=el("div","",N[k]+": "+o+"/"+a+(a?" ("+pct+"%)":"")),bar=el("div","trk"),fill=el("div");lab.style.cssText="font-weight:700;text-align:left;margin-top:6px";fill.style.width=pct+"%";fill.style.background=CC[k];bar.appendChild(fill);d.appendChild(lab);d.appendChild(bar);if(a>=3&&pct<wp){wp=pct;worst=k}});
+  var ms=Object.keys(S.miss).sort(function(a,b){return S.miss[b]-S.miss[a]}).slice(0,5),x=el("p","","🔥 Ketma-ket kun: "+(S.streak||1)+" · ⏱ "+Math.round(S.play/60)+" daqiqa · Bosqich: "+S.best);x.style.cssText="font-size:.9rem;margin-top:8px";d.appendChild(x);
+  if(ms.length){var q=el("p","","Koʻp xato qilingan savollar:\n"+ms.map(function(m){return"• "+m}).join("\n"));q.style.cssText="font-size:.85rem;text-align:left";d.appendChild(q)}
+  var tp=el("p","",worst?"💡 Tavsiya: «"+N[worst]+"» mavzusini bola bilan birga suhbatlashib mustahkamlang.":"Hozircha yetarli maʼlumot yoʻq — bola koʻproq oʻynasin.");tp.style.fontSize=".9rem";d.appendChild(tp);
+  addBtn(d,"📋 Nusxalash",function(){try{navigator.clipboard.writeText(repText());tp.textContent="✅ Nusxalandi"}catch(e){tp.textContent="Nusxalab boʻlmadi"}},"alt");addBtn(d,"Orqaga",menu,"alt")}
+var LS=[
+{id:"bism",n:"Bismillah",ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",tr:"Bismillahir-rohmanir-rohiym",me:"Mehribon, rahmli Alloh nomi bilan (boshlayman)."},
+{id:"ovq1",n:"Ovqatdan oldin",ar:"بِسْمِ اللَّهِ",tr:"Bismillah",me:"Alloh nomi bilan."},
+{id:"ovq2",n:"Ovqatdan keyin",ar:"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ",tr:"Alhamdulillahil-lazii at'amanaa va saqoonaa va ja'alanaa muslimiyn",me:"Bizni yedirgan, ichirgan va musulmon qilgan Allohga hamd boʻlsin."},
+{id:"uyq",n:"Uxlashdan oldin",ar:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",tr:"Bismika Allohumma amutu va ahyaa",me:"Allohim, Sening isming bilan oʻlaman (uxlayman) va tirilaman (uygʻonaman)."},
+{id:"uyg",n:"Uygʻonganda",ar:"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",tr:"Alhamdulillahil-lazii ahyaanaa ba'da maa amaatanaa va ilayhin-nushuur",me:"Bizni uxlatgandan keyin uygʻotgan Allohga hamd boʻlsin; qaytish Unga."},
+{id:"chiq",n:"Uydan chiqishda",ar:"بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",tr:"Bismillahi tavakkaltu 'alallohi va laa havla va laa quvvata illaa billaah",me:"Alloh nomi bilan, Allohga tayandim; kuch-quvvat faqat Allohdan."},
+{id:"ota",n:"Ota-ona uchun duo",ar:"رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",tr:"Robbir-hamhumaa kamaa robbayaanii sog'iyroo",me:"Rabbim, ularni meni kichikligimda tarbiyalagandek rahm qil."},
+{id:"ilm",n:"Ilm uchun duo",ar:"رَّبِّ زِدْنِي عِلْمًا",tr:"Robbi zidnii 'ilmaa",me:"Rabbim, ilmimni ziyoda qil."},
+{id:"ixl",n:"Ixlos surasi",ar:"قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",tr:"Qul huvallohu ahad. Allohus-somad. Lam yalid va lam yuulad. Va lam yakul-lahuu kufuvan ahad.",me:"Ayt: U Alloh — yagonadir. Alloh behojatdir. U tugʻmagan va tugʻilmagan. Va unga hech kim teng emas."},
+{id:"kav",n:"Kavsar surasi",ar:"إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ۝ فَصَلِّ لِرَبِّكَ وَانْحَرْ ۝ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ",tr:"Innaa a'taynaakal-kavsar. Fasalli li Robbika vanhar. Inna shaani'aka huval abtar.",me:"Biz senga Kavsarni ato etdik. Endi Robbing uchun namoz oʻqi va qurbonlik qil. Albatta, senga adovat qiluvchining oʻzi nasli uzilgandir."},
+{id:"fal",n:"Falaq surasi",ar:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",tr:"Qul a'uuzu bi Robbil-falaq. Min sharri maa xolaq. Va min sharri g'oosiqin izaa vaqob. Va min sharrin-naffaasaati fil-'uqad. Va min sharri haasidin izaa hasad.",me:"Ayt: Tong Robbisiga panoh tilayman — yaratgan narsalarining yomonligidan, qorongʻi tushgandagi yomonlikdan, tugunlarga puflovchilarning yomonligidan va hasad qilgan hasadchining yomonligidan."},
+{id:"nos",n:"Nos surasi",ar:"قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",tr:"Qul a'uuzu bi Robbin-naas. Malikin-naas. Ilaahin-naas. Min sharril-vasvaasil-xonnaas. Allazii yuvasvisu fii suduurin-naas. Minal-jinnati van-naas.",me:"Ayt: Odamlar Robbisiga, odamlar Podshohiga, odamlar Iloxiga panoh tilayman — vasvasa soluvchi, (zikr qilinganda) berkinuvchining yomonligidan; u odamlarning koʻksiga vasvasa soladi — jinlardan va odamlardan."},
+{id:"fat",n:"Fotiha surasi",ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",tr:"Bismillahir-rohmanir-rohiym. Alhamdu lillaahi Robbil-'aalamiyn. Ar-rohmanir-rohiym. Maaliki yavmid-diyn. Iyyaaka na'budu va iyyaaka nasta'iyn. Ihdinas-sirootol-mustaqiym. Sirootol-laziyna an'amta 'alayhim, g'oyril-mag'zuubi 'alayhim va lad-doolliyn.",me:"Hamd olamlar Robbisi Allohgadir; U Rahmon va Rahim; qiyomat kunining egasi. Faqat Senga ibodat qilamiz va faqat Sendan yordam soʻraymiz. Bizni toʻgʻri yoʻlga boshla — Sen in'om etganlarning yoʻliga, gʻazabga uchraganlar va adashganlar yoʻliga emas."}];
+function learn(){var n=0;LS.forEach(function(x){if(S.learn[x.id])n++});var d=card("Duo va suralar","📖","Arabcha matnni koʻring, ustozdan eshitib oʻrganing. Yodlaganingizni belgilang — har biriga ⭐ 5. Yodlangan: "+n+"/"+LS.length),lg=el("div","lsn");
+  LS.forEach(function(x){var it=el("div","lit"),b=el("button","lb",S.learn[x.id]?"✅ Yodlangan":"Yodladim");b.addEventListener("click",function(){if(!S.learn[x.id]){S.learn[x.id]=1;S.st+=5;save();fanfare();b.textContent="✅ Yodlangan (+5 ⭐)"}});
+    [el("div","lh",x.n),el("div","ar",x.ar),el("div","ltr",x.tr),el("div","lme","Maʼnosi: "+x.me),b].forEach(function(e){it.appendChild(e)});lg.appendChild(it)});
+  d.appendChild(lg);d.appendChild(el("p","","Eslatma: toʻgʻri oʻqilishini (tajvid) ustozdan eshitib tekshiring."));addBtn(d,"Orqaga",menu,"alt")}
+function addQ(){var d=card("Savol qoʻshish","✍️","Ustoz yoki ota-ona oʻz savolini qoʻshishi mumkin. Kamida 2 ta notoʻgʻri javob kiriting."),sel=el("select","fin"),tr=el("select","fin");
+  [["O","Odob"],["A","Axloq"],["D","Din"]].forEach(function(x){var o=el("option","",x[1]);o.value=x[0];sel.appendChild(o)});[["0","Oson"],["1","Oʻrta"],["2","Qiyin"]].forEach(function(x){var o=el("option","",x[1]);o.value=x[0];tr.appendChild(o)});
+  function inp(ph){var i=el("input","fin");i.placeholder=ph;return i}
+  var q=inp("Savol matni"),a=inp("Toʻgʻri javob"),w1=inp("Notoʻgʻri javob 1"),w2=inp("Notoʻgʻri javob 2"),w3=inp("Notoʻgʻri javob 3 (ixtiyoriy)"),ft=inp("Izoh — «Bilib qoʻy» (ixtiyoriy)"),msg=el("p","","Qoʻshilgan savollar: "+(S.custom||[]).length);
+  [sel,tr,q,a,w1,w2,w3,ft,msg].forEach(function(x){d.appendChild(x)});
+  addBtn(d,"Saqlash",function(){var ws=[w1.value,w2.value,w3.value].map(function(x){return x.trim()}).filter(Boolean);if(!q.value.trim()||!a.value.trim()||ws.length<2){msg.textContent="⚠️ Savol, toʻgʻri javob va kamida 2 ta notoʻgʻri javob kerak.";return}
+    var it=[sel.value,+tr.value,q.value.trim(),[a.value.trim()].concat(ws),ft.value.trim()||"Qoʻshimcha maʼlumot yoʻq."];S.custom.push(it);Q.push(it);save();msg.textContent="✅ Saqlandi! Jami: "+S.custom.length;[q,a,w1,w2,w3,ft].forEach(function(x){x.value=""})});
+  addBtn(d,"📋 Nusxalash (JSON)",function(){try{navigator.clipboard.writeText(JSON.stringify(S.custom));msg.textContent="✅ Nusxalandi"}catch(e){msg.textContent="Nusxalab boʻlmadi"}},"alt");addBtn(d,"Orqaga",settings,"alt")}
+function speak(txt,force,cb){if(!(S.tts||force))return false;var ss=window.speechSynthesis;
+  if(!ss||typeof SpeechSynthesisUtterance==="undefined"){if(cb)cb("unsupported");return false}
+  try{ss.cancel();var v=pickVoice(),chunks=ttsT(txt).split(". ").filter(Boolean);
+    setTimeout(function(){try{chunks.forEach(function(ch,i){var u=new SpeechSynthesisUtterance(ch);if(v){u.voice=v;u.lang=v.lang}u.rate=.88;u.pitch=1.05;u.volume=1;if(i===0)u.onstart=function(){if(cb)cb("start")};if(i===chunks.length-1)u.onend=function(){if(cb)cb("end")};u.onerror=function(e){if(cb)cb("error:"+(e&&e.error))};ss.speak(u)});if(ss.paused)ss.resume()}catch(e){if(cb)cb("error:"+e)}},90);
+    return true}catch(e){if(cb)cb("error:"+e);return false}}
+function ttsInfo(){var ss=window.speechSynthesis;if(!ss||typeof SpeechSynthesisUtterance==="undefined")return"❌ Bu oynada ovoz oʻqish qoʻllanmaydi. Oʻyinni telefon brauzerida (Chrome/Safari) oching.";
+  var vs=[];try{vs=ss.getVoices()||[]}catch(e){}var v=pickVoice();
+  return"Topilgan ovozlar: "+vs.length+". "+(v&&/^uz/i.test(v.lang)?"✅ Oʻzbek ovozi: "+v.name:v?"⚠️ Oʻzbek ovozi yoʻq, turkcha ovoz ishlatiladi (talaffuz aniq boʻlmasligi mumkin).":"⚠️ Oʻzbek va turk ovozi topilmadi; qurilmaning oddiy ovozi ishlatiladi.")}
+function settings(){var d=card("Sozlamalar","⚙️","");
+  addBtn(d,"🔊 Ovoz: "+(S.snd?"yoqilgan":"oʻchiq"),function(){S.snd=S.snd?0:1;save();settings()},"alt");
+  addBtn(d,"🎵 Musiqa: "+(S.mus===0?"oʻchiq":"yoqilgan"),function(){S.mus=S.mus===0?1:0;save();settings()},"alt");
+  addBtn(d,"🌿 Tabiat ovozlari: "+(S.nat===0?"oʻchiq":"yoqilgan"),function(){S.nat=S.nat===0?1:0;save();settings()},"alt");
+  addBtn(d,"🗣️ Savolni ovozda oʻqish: "+(S.tts?"yoqilgan":"oʻchiq"),function(){S.tts=S.tts?0:1;save();settings()},"alt");
+  var ip=el("p","",ttsInfo());ip.style.fontSize=".85rem";d.appendChild(ip);
+  addBtn(d,"🔈 Ovozni sinash",function(){ip.textContent="Sinab koʻrilmoqda…";var got=false;speak("Assalomu alaykum! Bu ovoz sinovi.",true,function(r){if(r==="start"){got=true;ip.textContent="✅ Ovoz chiqdi! "+ttsInfo()}else if(r==="unsupported"||r.indexOf("error")===0)ip.textContent="❌ Ovoz chiqmadi ("+r+"). "+ttsInfo()});setTimeout(function(){if(!got&&ip.textContent==="Sinab koʻrilmoqda…")ip.textContent="⚠️ Ovoz boshlanmadi. "+ttsInfo()+" Qurilma sozlamalarida «Matnni ovozga aylantirish» (Text-to-speech) yoqilganini tekshiring."},2500)},"alt");
+  addBtn(d,"👨‍👩‍👧 Oʻyinchilar",profiles,"alt");addBtn(d,"✍️ Savol qoʻshish",addQ,"alt");addBtn(d,"Orqaga",menu)}
+function em(e,x,y,s,r){c.save();c.translate(x,y);if(r)c.rotate(r);c.font=s+"px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(e,0,0);c.restore()}
+function cloud(x,y,s){c.fillStyle="rgba(255,255,255,.9)";c.beginPath();c.arc(x,y,22*s,0,7);c.arc(x+24*s,y+4*s,18*s,0,7);c.arc(x-24*s,y+6*s,16*s,0,7);c.arc(x+8*s,y-12*s,18*s,0,7);c.fill()}
+function door(x,p){var w=84,h=130,top=gy-h;
+  if(p>0){c.save();c.translate(x,top+h*.5);c.rotate(t*.8);c.fillStyle="rgba(255,240,150,"+(.35*p)+")";for(var i=0;i<10;i++){c.rotate(Math.PI/5);c.beginPath();c.moveTo(0,0);c.lineTo(190*p,-26);c.lineTo(190*p,26);c.fill()}c.restore()}
+  c.fillStyle="#fff";c.strokeStyle="#6b3e1b";c.lineWidth=3;c.beginPath();c.roundRect(x-48,top-46,96,28,10);c.fill();c.stroke();c.fillStyle="#6b3e1b";c.font="700 15px Fredoka,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(isBoss?"✨ Katta eshik":"📖 Ilm eshigi",x,top-31);
+  c.fillStyle="#6b3e1b";c.beginPath();c.roundRect(x-w/2-8,top-8,w+16,h+8,[48,48,0,0]);c.fill();
+  var g=c.createLinearGradient(0,top,0,gy);g.addColorStop(0,"#fffbc9");g.addColorStop(1,"#ffd23f");c.fillStyle=g;c.beginPath();c.roundRect(x-w/2,top,w,h,[42,42,0,0]);c.fill();
+  var sx=Math.max(.06,1-p*.94);c.fillStyle="#c9772e";c.strokeStyle="#6b3e1b";c.lineWidth=3;c.beginPath();c.roundRect(x-w/2,top,w*sx,h,[42*sx,0,0,0]);c.fill();c.stroke();
+  if(p<.05){em("⭐",x,top+42,34);em("🔒",x,top+h*.62,32)}
+  c.fillStyle="#ffd23f";c.beginPath();c.arc(x-w/2+w*sx*.82,top+h*.58,5,0,7);c.fill()}
+function heroOld(){var x=W*.28,ha=st==="open"?Math.max(0,1-Math.max(0,openT-.6)/.7):1;if(ha<=0)return;
+  if(invul>0&&Math.floor(t*14)%2)return;
+  var y=gy-hy-40-(hy===0&&st==="run"?Math.abs(Math.sin(wx*.05))*7:0);
+  c.save();c.globalAlpha=ha;c.fillStyle="rgba(0,0,0,.2)";c.beginPath();c.ellipse(x,gy+4,Math.max(12,32-hy*.1),7,0,0,7);c.fill();
+  var rg=c.createRadialGradient(x,y,6,x,y,42);rg.addColorStop(0,"#fff6b0");rg.addColorStop(1,"#ffb703");c.fillStyle=rg;c.strokeStyle="#1f2a44";c.lineWidth=4;c.beginPath();c.arc(x,y+2,42,0,7);c.fill();c.stroke();
+  em("🐰",x,y+2,66,vy*.0003);c.restore()}
+function drawOld(){var th=TH[(L-1)%4],sp=wx,hx=W*.28,i,k;c.save();if(shake>0)c.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+  var g=c.createLinearGradient(0,0,0,gy);g.addColorStop(0,th.sky[0]);g.addColorStop(1,th.sky[1]);c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+  if((L-1)%4===3)for(i=0;i<16;i++){c.fillStyle="rgba(255,255,255,"+(.4+.4*Math.sin(t*2+i))+")";c.beginPath();c.arc((i*53)%W,(i*37)%(gy*.6),2,0,7);c.fill()}
+  var rgl=c.createRadialGradient(W*.82,H*.12,10,W*.82,H*.12,110);rgl.addColorStop(0,"rgba(255,244,170,.85)");rgl.addColorStop(1,"rgba(255,244,170,0)");c.fillStyle=rgl;c.fillRect(W*.82-120,H*.12-120,240,240);em(th.cel,W*.82,H*.12,64,Math.sin(t)*.1);
+  if((L-1)%4!==3)for(i=0;i<3;i++){var cx=(((i*230-sp*.08)%(W+200))+W+200)%(W+200)-100;cloud(cx,H*(.2+i*.1),1-i*.12)}
+  c.fillStyle=th.far;for(i=-1;i<W/180+2;i++){c.beginPath();c.ellipse(i*180-(sp*.15%180),gy,150,80,0,Math.PI,0);c.fill()}
+  c.fillStyle=th.mid;for(i=-1;i<W/140+2;i++){c.beginPath();c.ellipse(i*140-(sp*.3%140),gy,105,46,0,Math.PI,0);c.fill()}
+  var k0=Math.floor(sp*.6/120);for(k=k0-1;k<k0+W/120+2;k++)em(th.deco[((k%3)+3)%3],k*120-sp*.6+40,gy-18,34);
+  c.fillStyle=th.gr;c.fillRect(-10,gy,W+20,H-gy+10);c.fillStyle=th.top;c.fillRect(-10,gy,W+20,10);c.fillStyle="rgba(255,255,255,.2)";for(i=-1;i<W/60+2;i++)c.fillRect(i*60-(sp%60),gy+34,26,4);c.fillStyle=th.top;for(i=-1;i<W/24+2;i++){var gx=i*24-(sp%24);c.beginPath();c.moveTo(gx,gy+2);c.lineTo(gx+5,gy-9);c.lineTo(gx+10,gy+2);c.fill()}
+  if(dist-wx<W)door(hx+(dist-wx),st==="open"?Math.min(1,openT/.6):0);
+  obs.forEach(function(o){var sx=hx+(o.x-wx);if(sx<-80||sx>W+80)return;var d=o.x-wx;
+    if(o.w>50){drawObs(o.e,sx-21);drawObs(o.e,sx+21)}else drawObs(o.e,sx);
+    if(d>40&&d<320&&st==="run"){var wy=gy-72+Math.sin(t*8)*4;c.fillStyle="#ffd23f";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.moveTo(sx,wy+18);c.lineTo(sx-13,wy-4);c.lineTo(sx+13,wy-4);c.closePath();c.fill();c.stroke();c.fillStyle="#1f2a44";c.font="700 13px Fredoka,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("!",sx,wy+5)}});
+  coins.forEach(function(q){if(q.g)return;var sx=hx+(q.x-wx);if(sx<-30||sx>W+30)return;var cy=gy-q.h-30+Math.sin(t*5+q.x)*3,sc=Math.abs(Math.cos(t*3+q.x*.05))*.7+.3;c.save();c.translate(sx,cy);c.scale(sc,1);var cg=c.createRadialGradient(-3,-3,2,0,0,14);cg.addColorStop(0,"#fff7b0");cg.addColorStop(1,"#ffb703");c.shadowColor="rgba(255,255,255,.95)";c.shadowBlur=10;ell(0,0,13,13,0,cg,3);c.shadowBlur=0;ell(0,0,7,7,0,"rgba(255,255,255,0)",2);c.restore()});
+  hero();ambient();bird();banner();
+  parts.forEach(function(p){c.globalAlpha=Math.min(1,p.l);if(p.t){c.font="700 "+p.s+"px Fredoka,sans-serif";c.fillStyle="#ff9f1c";c.textAlign="center";c.fillText(p.e,p.x,p.y)}else em(p.e,p.x,p.y,p.s,p.l*3);c.globalAlpha=1});
+  if(hintT>0&&st==="run"){c.font="700 20px Fredoka,sans-serif";var s="👆 Sakrash uchun ekranga bos!",tw=c.measureText(s).width+28;c.fillStyle="#fff";c.strokeStyle="#1f2a44";c.lineWidth=3;c.beginPath();c.roundRect(W/2-tw/2,H*.3,tw,40,16);c.fill();c.stroke();c.fillStyle="#1f2a44";c.textAlign="center";c.textBaseline="middle";c.fillText(s,W/2,H*.3+21)}
+  c.restore()}
+var last=0;
+function loop(ts){var dt=Math.min(.05,(ts-last)/1000||0);last=ts;update(dt);draw();requestAnimationFrame(loop)}
+resize();menu();requestAnimationFrame(loop);musLoop();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
